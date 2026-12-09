@@ -4,6 +4,7 @@ Start with the tours if you want to see what it does, and the spec if you want t
 
 | Page | What it covers |
 |---|---|
+| [Running it with Docker](docker.md) | The server on a home server, NAS or Raspberry Pi instead of the desktop app. |
 | [The Kindle screens](kindle.md) | What the child sees: front page, today's paper, a story, back issues. |
 | [Reading on an iPad](ipad.md) | Setting up the iPad reader as a home-screen app, step by step, and what the child sees. |
 | [The parent dashboard](dashboard.md) | Annotated screenshots of each dashboard page. |
@@ -14,7 +15,7 @@ Start with the tours if you want to see what it does, and the spec if you want t
 | [The Sport page](sports-page.md) | A proposal, not yet built: the Premier League table, live results and fixtures, with mockups. |
 | [CONTRACT.md](CONTRACT.md) | The exact interfaces shared by the server, the plugin, the web app and the deploy manifests. |
 
-Each part of the code has its own README for running it: [server](../server/README.md), [web](../web/README.md), [plugin](../plugin/README.md), [deploy](../deploy/README.md).
+Each part of the code has its own README for running it: [server](../server/README.md), [web](../web/README.md), [reader](../reader/README.md), [plugin](../plugin/README.md), [desktop app](../desktop/README.md), [deploy](../deploy/README.md). [CONTRIBUTING.md](../CONTRIBUTING.md) has the repo layout.
 
 ## Where things live
 

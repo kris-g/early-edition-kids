@@ -262,8 +262,8 @@ export type AboutView = {
   arch: string;
   /** Node's process.platform, e.g. "linux" or "darwin". */
   platform: string;
-  /** What it runs in, when that can be told: Kubernetes, a plain Docker container, or neither (null). */
-  container: "kubernetes" | "docker" | null;
+  /** What it runs in, when that can be told: Kubernetes, a plain Docker container, the desktop app, or none of them (null). */
+  container: "kubernetes" | "docker" | "desktop" | null;
   /** Whole seconds since the server process started. */
   uptime_seconds: number;
   /** The Sport page's last fetch, or null when no profile shows it (docs/sports-page.md 5.4). */

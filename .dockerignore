@@ -20,3 +20,5 @@ reader/coverage
 reports
 docs
 site
+desktop
+server/dist

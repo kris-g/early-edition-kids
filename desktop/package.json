@@ -1,0 +1,28 @@
+{
+  "name": "early-edition-kids-desktop",
+  "productName": "Early Edition Kids",
+  "private": true,
+  "license": "MIT",
+  "version": "0.2.0",
+  "description": "Early Edition Kids as a desktop app: runs the server on this computer, no Docker needed",
+  "author": "Kris Gandhi",
+  "homepage": "https://kris-g.github.io/early-edition-kids/",
+  "main": "build/main.cjs",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "stage": "node scripts/stage.mjs",
+    "start": "npm run build && electron .",
+    "dist": "npm run stage && npm run build && electron-builder",
+    "icons": "node scripts/make-icons.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.4",
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0",
+    "esbuild": "^0.28.2",
+    "typescript": "~6.0.2",
+    "vitest": "^5.1.2"
+  }
+}

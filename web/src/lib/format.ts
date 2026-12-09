@@ -85,13 +85,17 @@ export function uptime(totalSeconds: number): string {
     .join(' ')
 }
 
-const CONTAINER: Record<NonNullable<AboutView['container']>, string> = { kubernetes: 'Kubernetes', docker: 'Docker' }
+const CONTAINER: Record<'kubernetes' | 'docker', string> = { kubernetes: 'Kubernetes', docker: 'Docker' }
 const PLATFORM: Record<string, string> = { linux: 'Linux', darwin: 'macOS', win32: 'Windows' }
 
-/** "Docker, arm64" in a container, else the operating system: "macOS, arm64". */
+/**
+ * "Docker, arm64" in a container, "Desktop app on macOS, arm64" in the desktop app, else the
+ * operating system: "macOS, arm64".
+ */
 export function runsOn(about: Pick<AboutView, 'container' | 'platform' | 'arch'>): string {
-  const where = about.container ? CONTAINER[about.container] : (PLATFORM[about.platform] ?? about.platform)
-  return `${where}, ${about.arch}`
+  const os = PLATFORM[about.platform] ?? about.platform
+  if (about.container === 'desktop') return `Desktop app on ${os}, ${about.arch}`
+  return `${about.container ? CONTAINER[about.container] : os}, ${about.arch}`
 }
 
 export function percent(rate: number): string {

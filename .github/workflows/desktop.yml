@@ -1,0 +1,99 @@
+# The desktop app (desktop/): tests on every pull request, and for a version tag (v1.2.3) the
+# installers for macOS (Apple silicon and Intel), Windows and Linux, attached to the GitHub
+# Release the plugin's workflow (plugin.yml) also attaches to. Not code-signed yet: see
+# desktop/README.md "Unsigned builds".
+name: Desktop
+
+on:
+  push:
+    branches: [master]
+    paths: ["desktop/**", "server/src/**", ".github/workflows/desktop.yml"]
+    tags: ["v*"]
+  pull_request:
+    paths: ["desktop/**", "server/src/**", "server/scripts/bundle.mjs", ".github/workflows/desktop.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            desktop/package-lock.json
+            server/package-lock.json
+      - name: Test the app's settings and the server bundle
+        env:
+          ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
+        run: |
+          (cd desktop && npm ci && npm run typecheck && npm test)
+          (cd server && npm ci && npm run bundle)
+
+  package:
+    needs: test
+    # Installers only for a release, or when asked for from the Actions tab.
+    if: github.ref_type == 'tag' || github.event_name == 'workflow_dispatch'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            # One staging carries sharp for both Macs, so both DMGs come from this runner.
+            stage: --extra darwin-x64
+            build: --mac --arm64 --x64
+            files: desktop/release/*.dmg
+          - os: windows-latest
+            stage: ""
+            build: --win --x64
+            files: desktop/release/*.exe
+          - os: ubuntu-latest
+            stage: --extra linux-arm64
+            build: --linux --x64 --arm64
+            files: desktop/release/*.AppImage
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Set the version from the tag
+        if: github.ref_type == 'tag'
+        working-directory: desktop
+        run: npm version "${GITHUB_REF_NAME#v}" --no-git-tag-version --allow-same-version
+
+      - name: Build the installers
+        working-directory: desktop
+        env:
+          # No signing identity: see electron-builder.yml (macOS is signed ad hoc).
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+        run: |
+          npm ci
+          npm run stage -- ${{ matrix.stage }}
+          npm run build
+          npx electron-builder ${{ matrix.build }} --publish never
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desktop-${{ matrix.os }}
+          path: ${{ matrix.files }}
+          if-no-files-found: error
+
+      - name: Attach them to the release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="${GITHUB_REF_NAME}"
+          # plugin.yml creates the release, with the install notes; it finishes long before this.
+          for i in $(seq 1 60); do gh release view "$tag" >/dev/null 2>&1 && break; sleep 10; done
+          gh release upload "$tag" ${{ matrix.files }} --clobber

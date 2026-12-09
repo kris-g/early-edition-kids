@@ -1,0 +1,54 @@
+# Packages the desktop app: npm run dist (after npm run stage). Unsigned for now; see desktop/README.md.
+appId: io.github.kris-g.early-edition-kids
+productName: Early Edition Kids
+copyright: Copyright © 2026 Kris Gandhi
+directories:
+  output: release
+  buildResources: assets
+files:
+  - build/**
+  - renderer/settings.html
+  - renderer/settings.css
+  - assets/**
+  - package.json
+  - "!build/**/*.map"
+extraResources:
+  - from: app-resources
+    to: .
+    filter: ["**/*"]
+artifactName: Early-Edition-Kids-${version}-${os}-${arch}.${ext}
+publish: null
+
+mac:
+  target:
+    - target: dmg
+      arch: [arm64, x64]
+  category: public.app-category.news
+  icon: assets/icon.png
+  # Not signed with an Apple Developer ID: "-" signs it ad hoc, which Apple silicon needs to run it at all.
+  identity: "-"
+  hardenedRuntime: false
+  extendInfo:
+    # A menu-bar app: no Dock icon until a window opens (src/main.ts).
+    LSUIElement: true
+    NSLocalNetworkUsageDescription: The Kindle and the iPad fetch the paper from this computer over the home network.
+dmg:
+  title: Early Edition Kids
+
+win:
+  target:
+    - target: nsis
+      arch: [x64]
+  icon: assets/icon.png
+nsis:
+  oneClick: true
+  perMachine: false
+  shortcutName: Early Edition Kids
+
+linux:
+  target:
+    - target: AppImage
+      arch: [x64, arm64]
+  category: Network
+  icon: assets/icon.png
+  synopsis: A daily kids' news brief for a Kindle running KOReader

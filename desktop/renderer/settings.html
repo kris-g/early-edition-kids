@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Welcome to Early Edition Kids</title>
+<link rel="stylesheet" href="settings.css">
+</head>
+<body>
+<main>
+  <header>
+    <p class="kicker" id="kicker">Welcome to</p>
+    <h1>Early Edition Kids</h1>
+    <p class="lede" id="lede">A daily paper for your child's Kindle, made on this computer every morning. Three things to choose, then the dashboard opens.</p>
+  </header>
+
+  <form id="form" novalidate>
+    <section>
+      <h2>The AI that writes the paper</h2>
+      <label for="anthropicKey">Anthropic API key</label>
+      <div class="key">
+        <input id="anthropicKey" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-…">
+        <button type="button" class="link" id="clearAnthropic" hidden>Remove</button>
+      </div>
+      <p class="help">From <a href="https://console.anthropic.com/" target="_blank">console.anthropic.com</a>. With Claude Opus writing and checking, a paper costs about $0.35. You can choose cheaper models on the dashboard.</p>
+
+      <label for="openrouterKey">OpenRouter API key <span class="optional">(optional)</span></label>
+      <div class="key">
+        <input id="openrouterKey" type="password" autocomplete="off" spellcheck="false" placeholder="sk-or-…">
+        <button type="button" class="link" id="clearOpenrouter" hidden>Remove</button>
+      </div>
+      <p class="help">From <a href="https://openrouter.ai/" target="_blank">openrouter.ai</a>, for other models such as Kimi or DeepSeek. Use it instead of, or as well as, the Anthropic key.</p>
+
+      <p class="note" id="practiceNote"><strong>No key yet?</strong> Leave both empty to try it out. The stories are then practice text under the real headlines.</p>
+    </section>
+
+    <section>
+      <h2>Every morning</h2>
+      <label for="generateAt">Make the paper at</label>
+      <input id="generateAt" type="time" required>
+      <p class="help">London time. This computer has to be on, and awake, for the paper to be made and for the Kindle to fetch it. If it was asleep, the paper is made when it wakes.</p>
+    </section>
+
+    <section>
+      <h2>The parent dashboard</h2>
+      <label class="check"><input id="phoneAccess" type="checkbox"> Also open it from my phone on the home Wi-Fi</label>
+      <p class="help">Off: the dashboard opens only on this computer. On: it also opens on your phone, and asks for a password you choose here.</p>
+      <div id="passwordRow" hidden>
+        <label for="dashboardPassword">Dashboard password</label>
+        <input id="dashboardPassword" type="password" autocomplete="new-password" minlength="8">
+        <p class="help" id="passwordHelp">At least 8 characters.</p>
+      </div>
+    </section>
+
+    <section id="loginRow" hidden>
+      <label class="check"><input id="openAtLogin" type="checkbox"> Start Early Edition Kids when I log in</label>
+      <p class="help">So the paper is made even after a restart.</p>
+    </section>
+
+    <details>
+      <summary>More settings</summary>
+      <div class="ports">
+        <div>
+          <label for="kindlePort">Kindle port</label>
+          <input id="kindlePort" type="number" min="1024" max="65535" required>
+        </div>
+        <div>
+          <label for="dashboardPort">Dashboard port</label>
+          <input id="dashboardPort" type="number" min="1024" max="65535" required>
+        </div>
+      </div>
+      <p class="help">Change these only if another program already uses 8080 or 8081. The Kindle's server address changes with the Kindle port.</p>
+      <p><button type="button" class="secondary" id="editConfig">Edit the paper's settings file…</button></p>
+      <p class="help">Your child's age, topics, favourite team and players, and the news feeds, in <code id="configFile">config.yaml</code>. It starts as an example for an 8-year-old football fan in the UK. Saving the file restarts the paper's server.</p>
+    </details>
+
+    <div class="actions">
+      <div class="errors" id="errors" role="alert" hidden></div>
+      <button type="submit" id="save">Start Early Edition Kids</button>
+    </div>
+  </form>
+</main>
+<script src="../build/settings.js"></script>
+</body>
+</html>

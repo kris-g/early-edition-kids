@@ -4,11 +4,12 @@
  */
 
 import { existsSync, readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
+import path from "node:path";
+import { SERVER_DIR } from "../paths.js";
 import type { AboutView } from "./types.js";
 
-/** server/package.json: two folders up from here, in the repo and in the container (/app/package.json). */
-const PACKAGE_JSON = fileURLToPath(new URL("../../package.json", import.meta.url));
+/** server/package.json, or /app/package.json in the container. */
+const PACKAGE_JSON = path.join(SERVER_DIR, "package.json");
 
 let cachedVersion: string | null = null;
 
@@ -33,8 +34,12 @@ export interface AboutProbe {
 
 const realProbe: AboutProbe = { env: process.env, exists: existsSync, uptime: () => process.uptime() };
 
-/** Kubernetes sets KUBERNETES_SERVICE_HOST in every pod; Docker leaves /.dockerenv in the container. */
+/**
+ * Kubernetes sets KUBERNETES_SERVICE_HOST in every pod; Docker leaves /.dockerenv in the container;
+ * the desktop app sets EARLY_EDITION_KIDS_DESKTOP.
+ */
 export function containerKind(probe: Pick<AboutProbe, "env" | "exists">): AboutView["container"] {
+  if (probe.env.EARLY_EDITION_KIDS_DESKTOP) return "desktop";
   if (probe.env.KUBERNETES_SERVICE_HOST) return "kubernetes";
   if (probe.exists("/.dockerenv")) return "docker";
   return null;

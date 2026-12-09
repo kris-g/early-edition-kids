@@ -121,6 +121,8 @@ Environment variables (secrets never go in the YAML file):
 | `DASHBOARD_USER` | none | With `DASHBOARD_PASSWORD`: also ask for this user name. |
 | `SESSION_SECRET` | none | With `DASHBOARD_PASSWORD`: mixed into the sign-in cookie's key. Change it to sign every device out without changing the password. |
 | `HOST` | `127.0.0.1` (`0.0.0.0` in the image) | Address both ports bind to |
+| `DASHBOARD_HOST` | `HOST` | Address the dashboard port binds to, when it should differ from the Kindle port's. The desktop app uses `127.0.0.1` here with `HOST=0.0.0.0`. |
+| `EARLY_EDITION_KIDS_SERVER_DIR` | `server/` (the folder above `src/`) | Where `prompts/`, `templates/` and `package.json` are. Only needed for the bundle (below). |
 
 `config.example.yaml` is the starting config: title, child's age, story count, reading speed, topics with base weights, the four feeds with their exclude patterns (regular expressions, case-insensitive), the blocklist and favourite players. A feed URL may be `file:///path/feed.xml` for offline testing. [docs/settings.md](../docs/settings.md) describes every key for people setting it up.
 
@@ -170,9 +172,13 @@ docker build -f server/Dockerfile -t early-edition-kids .
 docker run --rm -p 8080:8080 -p 127.0.0.1:8081:8081 -e LLM_BASE_URL=stub -e GENERATE_AT=05:30 early-edition-kids
 ```
 
-CI publishes the same image as `ghcr.io/kris-g/early-edition-kids` (see the README's getting started).
+CI publishes the same image as `ghcr.io/kris-g/early-edition-kids` (see [docs/docker.md](../docs/docker.md)).
 
 It runs `node --import tsx src/server.ts` as UID/GID 10001, listens on 8080 (Kindle) and 8081 (dashboard) on `0.0.0.0`, and keeps its data in the `/data` volume. A copy of `config.example.yaml` sits at `/config/config.yaml`; mount your own file (or, on Kubernetes, the ConfigMap) over it. There are no native modules (SQLite is `node:sqlite`), so `docker buildx build --platform linux/amd64,linux/arm64 -f server/Dockerfile .` builds both arches; the web stage runs once on the build machine's arch.
+
+## Bundle (for the desktop app)
+
+`npm run bundle` writes `dist/server.mjs`: the whole server in one file, so the [desktop app](../desktop/README.md) needs no tsx or `node_modules` except `sharp`, which it ships beside it. Run it with `EARLY_EDITION_KIDS_SERVER_DIR` pointing at a folder that holds `prompts/`, `templates/` and `package.json`. The repo and the container still run `src/` with tsx.
 
 ## Backups
 

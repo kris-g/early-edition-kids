@@ -1,0 +1,137 @@
+/** The settings window (the welcome window on first run). It talks to the app only through window.eek (src/preload.ts). */
+
+import type { SettingsForm, SettingsView } from "../src/settings.js";
+
+interface View extends SettingsView {
+  openAtLogin: boolean | null;
+  platform: string;
+  configFile: string;
+}
+
+declare global {
+  interface Window {
+    eek: {
+      get(): Promise<View>;
+      save(form: SettingsForm & { openAtLogin?: boolean }): Promise<{ ok: true } | { ok: false; errors: string[] }>;
+      editConfig(): Promise<void>;
+    };
+  }
+}
+
+const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+
+const form = $<HTMLFormElement>("form");
+const anthropicKey = $<HTMLInputElement>("anthropicKey");
+const openrouterKey = $<HTMLInputElement>("openrouterKey");
+const clearAnthropic = $<HTMLButtonElement>("clearAnthropic");
+const clearOpenrouter = $<HTMLButtonElement>("clearOpenrouter");
+const practiceNote = $("practiceNote");
+const generateAt = $<HTMLInputElement>("generateAt");
+const phoneAccess = $<HTMLInputElement>("phoneAccess");
+const passwordRow = $("passwordRow");
+const dashboardPassword = $<HTMLInputElement>("dashboardPassword");
+const passwordHelp = $("passwordHelp");
+const loginRow = $("loginRow");
+const openAtLogin = $<HTMLInputElement>("openAtLogin");
+const kindlePort = $<HTMLInputElement>("kindlePort");
+const dashboardPort = $<HTMLInputElement>("dashboardPort");
+const errors = $("errors");
+const save = $<HTMLButtonElement>("save");
+
+let removeAnthropic = false;
+let removeOpenrouter = false;
+let view: View;
+
+function showSaved(input: HTMLInputElement, button: HTMLButtonElement, saved: boolean) {
+  input.placeholder = saved ? "Saved. Leave empty to keep it." : input.id === "anthropicKey" ? "sk-ant-…" : "sk-or-…";
+  button.hidden = !saved;
+}
+
+function updatePractice() {
+  const willHaveKey =
+    anthropicKey.value.trim() !== "" ||
+    openrouterKey.value.trim() !== "" ||
+    (view.hasAnthropicKey && !removeAnthropic) ||
+    (view.hasOpenrouterKey && !removeOpenrouter);
+  practiceNote.hidden = willHaveKey;
+}
+
+function showErrors(list: string[]) {
+  errors.replaceChildren(...list.map((text) => Object.assign(document.createElement("p"), { textContent: text })));
+  errors.hidden = list.length === 0;
+}
+
+async function load() {
+  view = await window.eek.get();
+  if (view.setupDone) {
+    $("kicker").textContent = "Settings";
+    $("lede").textContent = "Changes take effect straight away: the paper's server restarts when you save.";
+    save.textContent = "Save";
+    document.title = "Early Edition Kids settings";
+  }
+  showSaved(anthropicKey, clearAnthropic, view.hasAnthropicKey);
+  showSaved(openrouterKey, clearOpenrouter, view.hasOpenrouterKey);
+  generateAt.value = view.generateAt;
+  phoneAccess.checked = view.phoneAccess;
+  passwordRow.hidden = !view.phoneAccess;
+  if (view.hasDashboardPassword) {
+    dashboardPassword.placeholder = "Saved. Leave empty to keep it.";
+    passwordHelp.textContent = "Type a new one to change it: at least 8 characters.";
+  }
+  kindlePort.value = String(view.kindlePort);
+  dashboardPort.value = String(view.dashboardPort);
+  if (view.openAtLogin !== null) {
+    loginRow.hidden = false;
+    // On first run, starting at login is the sensible default for a paper made every morning.
+    openAtLogin.checked = view.setupDone ? view.openAtLogin : true;
+  }
+  $("configFile").textContent = view.configFile;
+  updatePractice();
+}
+
+anthropicKey.addEventListener("input", updatePractice);
+openrouterKey.addEventListener("input", updatePractice);
+clearAnthropic.addEventListener("click", () => {
+  removeAnthropic = true;
+  anthropicKey.value = "";
+  showSaved(anthropicKey, clearAnthropic, false);
+  updatePractice();
+});
+clearOpenrouter.addEventListener("click", () => {
+  removeOpenrouter = true;
+  openrouterKey.value = "";
+  showSaved(openrouterKey, clearOpenrouter, false);
+  updatePractice();
+});
+phoneAccess.addEventListener("change", () => {
+  passwordRow.hidden = !phoneAccess.checked;
+  if (phoneAccess.checked) dashboardPassword.focus();
+});
+$("editConfig").addEventListener("click", () => void window.eek.editConfig());
+
+form.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  save.disabled = true;
+  showErrors([]);
+  try {
+    const result = await window.eek.save({
+      anthropicKey: anthropicKey.value,
+      openrouterKey: openrouterKey.value,
+      clearAnthropicKey: removeAnthropic,
+      clearOpenrouterKey: removeOpenrouter,
+      generateAt: generateAt.value,
+      phoneAccess: phoneAccess.checked,
+      dashboardPassword: dashboardPassword.value,
+      kindlePort: Number(kindlePort.value),
+      dashboardPort: Number(dashboardPort.value),
+      openAtLogin: view.openAtLogin === null ? undefined : openAtLogin.checked,
+    });
+    if (!result.ok) showErrors(result.errors);
+  } catch (err) {
+    showErrors([(err as Error).message]);
+  } finally {
+    save.disabled = false;
+  }
+});
+
+void load();

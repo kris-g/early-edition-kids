@@ -4,13 +4,13 @@ Early Edition Kids is set up in three places:
 
 - **`config.yaml`** says what each child's paper is: their age, how long the stories are, what they like and where the news comes from. Most of this page is about this file.
 - **The dashboard** holds the choices a parent changes from day to day, such as pinning a topic or picking the AI model ([Set on the dashboard](#set-on-the-dashboard)).
-- **Environment variables** hold the keys and the server's own settings ([Set in the environment](#set-in-the-environment)).
+- **Environment variables** hold the keys and the server's own settings ([Set in the environment](#set-in-the-environment)). The desktop app sets these from its Settings window.
 
 ## How the file works
 
-- **Start from the example.** Copy [`server/config.example.yaml`](../server/config.example.yaml) and change it. With Docker, mount your copy with `-v "$PWD/config.yaml:/config/config.yaml:ro"`. Elsewhere, `EARLY_EDITION_KIDS_CONFIG` says where the file is.
-- **Restart after a change.** The server reads the file once, when it starts. With Docker, run `docker restart early-edition-kids`. On Kubernetes, restart the Deployment after changing the ConfigMap.
-- **Mistakes stop the server.** A wrong value stops it at start with a message that names the setting, such as `config: story_words: max must be at least min`. `docker logs early-edition-kids` shows it.
+- **Start from the example.** In the desktop app, choose **Edit the paper's settings file…** from its menu: it opens the app's own copy of the example. Otherwise, copy [`server/config.example.yaml`](../server/config.example.yaml) and change it. With Docker, mount your copy with `-v "$PWD/config.yaml:/config/config.yaml:ro"`. Elsewhere, `EARLY_EDITION_KIDS_CONFIG` says where the file is.
+- **Restart after a change.** The server reads the file once, when it starts. The desktop app restarts it for you when the file is saved. With Docker, run `docker restart early-edition-kids`. On Kubernetes, restart the Deployment after changing the ConfigMap.
+- **Mistakes stop the server.** A wrong value stops it at start with a message that names the setting, such as `config: story_words: max must be at least min`. In the desktop app the menu shows it; with Docker, `docker logs early-edition-kids` does.
 - **Never put a child's name in it.** The AI sees the age, topics and favourite players from this file, and nothing in it should identify a child.
 - **Every setting can be set per child,** except the two in [Shared by every child](#shared-by-every-child). [More than one child](#more-than-one-child) explains how.
 
@@ -131,5 +131,6 @@ These are shared by every child. The full list, with defaults, is in the [server
 | `OPENROUTER_API_KEY` | Your OpenRouter key, instead of or as well as the Anthropic one. |
 | `GENERATE_AT` | The time each morning the papers are made, London time, such as `05:30`. |
 | `DASHBOARD_PASSWORD` | Makes the dashboard ask for a password. `DASHBOARD_USER` adds a user name. |
-| `KINDLE_BASE_URL` | The Kindle port's address on your network, such as `http://192.168.1.50:8080`. The dashboard's "Read on an iPad" card uses it for the reader's address and QR code. Unset, it is worked out from the dashboard's own address, which is right for a plain `docker run` but not behind a proxy. |
+| `DASHBOARD_HOST` | Where the dashboard port listens; `HOST` when unset. The desktop app keeps it on `127.0.0.1` unless phone access is on. |
+| `KINDLE_BASE_URL` | The Kindle port's address on your network, such as `http://192.168.1.50:8080`. The dashboard's "Read on an iPad" card uses it for the reader's address and QR code. Unset, it is worked out from the dashboard's own address, which is right for a plain `docker run` but not behind a proxy. The desktop app sets it to this computer's address. |
 | `EARLY_EDITION_KIDS_CONFIG` | Where `config.yaml` is. `/config/config.yaml` in the Docker image. |
