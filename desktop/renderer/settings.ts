@@ -64,7 +64,7 @@ function showErrors(list: string[]) {
 async function load() {
   view = await window.eek.get();
   if (view.setupDone) {
-    $("kicker").textContent = "Settings";
+    $("heading").textContent = "Early Edition Kids settings";
     $("lede").textContent = "Changes take effect straight away: the paper's server restarts when you save.";
     save.textContent = "Save";
     document.title = "Early Edition Kids settings";

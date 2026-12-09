@@ -15,6 +15,7 @@ import {
   ipcMain,
   Menu,
   nativeImage,
+  nativeTheme,
   Notification,
   safeStorage,
   shell,
@@ -126,6 +127,9 @@ function syncDock() {
   else app.dock.hide();
 }
 
+/** The dashboard's page colour (web/src/index.css), so a window opens without a flash of another. */
+const windowBackground = () => (nativeTheme.shouldUseDarkColors ? "#111312" : "#f4f2ec");
+
 const isLocal = (url: string) => {
   try {
     const u = new URL(url);
@@ -149,7 +153,7 @@ function openDashboard() {
     minHeight: 500,
     title: APP_NAME,
     icon: path.join(assets, "icon.png"),
-    backgroundColor: "#ffffff",
+    backgroundColor: windowBackground(),
     webPreferences: { contextIsolation: true, sandbox: true, nodeIntegration: false },
   });
   dashboardWindow = win;
@@ -190,7 +194,7 @@ function openSettings() {
     minHeight: 520,
     title: settings.setupDone ? `${APP_NAME} settings` : `Welcome to ${APP_NAME}`,
     icon: path.join(assets, "icon.png"),
-    backgroundColor: "#faf8f3",
+    backgroundColor: windowBackground(),
     webPreferences: {
       contextIsolation: true,
       sandbox: true,
