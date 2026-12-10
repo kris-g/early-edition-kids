@@ -32,8 +32,10 @@ jobs:
         env:
           ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
         run: |
+          # The server first: a desktop test checks the config it writes with the server's own loader.
+          (cd server && npm ci)
           (cd desktop && npm ci && npm run typecheck && npm test)
-          (cd server && npm ci && npm run bundle)
+          (cd server && npm run bundle)
 
   package:
     needs: test

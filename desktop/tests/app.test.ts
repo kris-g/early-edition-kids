@@ -199,7 +199,7 @@ describe("why the server stopped, in a sentence", () => {
 });
 
 describe("the welcome window's reader step", () => {
-  it("puts the iPad reader on the Kindle's address", () => {
+  it("puts the tablet reader on the Kindle's address", () => {
     expect(readerAddressOf("http://192.168.1.50:8080")).toBe("http://192.168.1.50:8080/read/");
     expect(readerAddressOf("http://192.168.1.50:8080/")).toBe("http://192.168.1.50:8080/read/");
   });
@@ -213,7 +213,7 @@ describe("the welcome window's reader step", () => {
 
   it("says Connected in London time once a reader has fetched the paper", () => {
     expect(connectedText(null)).toBeNull();
-    expect(connectedText("2026-12-10T06:42:00.000Z")).toBe("Connected: a Kindle or iPad fetched the paper at 06:42.");
-    expect(connectedText("2026-07-10T05:42:00.000Z")).toBe("Connected: a Kindle or iPad fetched the paper at 06:42.");
+    expect(connectedText("2026-12-10T06:42:00.000Z")).toBe("Connected: a Kindle or tablet fetched the paper at 06:42.");
+    expect(connectedText("2026-07-10T05:42:00.000Z")).toBe("Connected: a Kindle or tablet fetched the paper at 06:42.");
   });
 });

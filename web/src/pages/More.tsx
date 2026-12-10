@@ -29,7 +29,7 @@ const GROUPS: { label: string; links: MoreLink[] }[] = [
   {
     label: 'Set-up',
     links: [
-      { to: '/devices', label: 'Devices', hint: 'Put the paper on a Kindle or an iPad' },
+      { to: '/devices', label: 'Devices', hint: 'Put the paper on a Kindle or a tablet' },
       { to: '/runs', label: 'Server', hint: 'The daily runs that make each paper, and the version' },
     ],
   },

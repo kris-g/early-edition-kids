@@ -85,7 +85,7 @@ export function readerRouter(ctx: Context, readerDir: string): Router {
   };
 
   const notBuilt = (res: Response) =>
-    res.status(503).type("text/plain").send("iPad reader not built (run npm run build in reader/, or set EARLY_EDITION_KIDS_READER_DIR)");
+    res.status(503).type("text/plain").send("The tablet reader isn't built (run npm run build in reader/, or set EARLY_EDITION_KIDS_READER_DIR)");
 
   const sendIndex = (_req: Request, res: Response) => {
     const html = indexHtml();

@@ -29,7 +29,7 @@
   <header>
     <p class="eyebrow" id="stepOne" hidden>Step 1 of 3</p>
     <h1 id="heading">Welcome to Early Edition Kids</h1>
-    <p class="lede" id="lede">A daily paper for your child's Kindle, made on this computer every morning. First the AI and the time, then a little about your child, then their Kindle or iPad.</p>
+    <p class="lede" id="lede">A daily paper for your child's Kindle, made on this computer every morning. First the AI and the time, then a little about your child, then their Kindle or tablet.</p>
   </header>
 
   <form id="form" novalidate>
@@ -135,10 +135,10 @@
         </div>
       </div>
       <div class="masthead" aria-hidden="true"><span class="mast-title" id="mastTitle">Early Edition</span><span class="mast-tag" id="mastTag">The news, written for you</span></div>
-      <p class="help">Their name finishes the line under the masthead on the Kindle and iPad, and starts on the share cards you can send to family. It stays on this computer and is never sent to the AI. The AI writes for their reading age, and checks every story suits it.</p>
+      <p class="help">Their name finishes the line under the masthead on the Kindle and tablet, and starts on the share cards you can send to family. It stays on this computer and is never sent to the AI. The AI writes for their reading age, and checks every story suits it.</p>
       <label for="paperTitle">The paper's name</label>
       <input id="paperTitle" type="text" maxlength="40" placeholder="Early Edition" spellcheck="false">
-      <p class="help">On the iPad's masthead and in the Kindle's "is here!" message. The Kindle's masthead always says Early Edition.</p>
+      <p class="help">On the tablet's masthead and in the Kindle's "is here!" message. The Kindle's masthead always says Early Edition.</p>
     </section>
 
     <section>
@@ -179,7 +179,7 @@
 <main id="readerStep" hidden>
   <header>
     <p class="eyebrow">Step 3 of 3</p>
-    <h1>Set up a Kindle or iPad</h1>
+    <h1>Set up a Kindle or tablet</h1>
     <p class="lede">Today's paper is ready. Put it on your child's reader now, or skip this and do it later from the dashboard's Devices page.</p>
   </header>
 
@@ -188,7 +188,7 @@
       <legend>Which will your child read on?</legend>
       <div class="options">
         <label><input type="radio" name="reader" value="kindle" checked><span>Kindle<small>With KOReader installed</small></span></label>
-        <label><input type="radio" name="reader" value="ipad"><span>iPad<small>In Safari, with photos and colour</small></span></label>
+        <label><input type="radio" name="reader" value="ipad"><span>Tablet<small>iPad or Android, with photos and colour</small></span></label>
       </div>
     </fieldset>
 
@@ -204,20 +204,20 @@
 
     <div id="ipadPanel" hidden>
       <div class="ipad">
-        <div class="qr" id="qr" role="img" aria-label="QR code for the iPad reader's address"></div>
+        <div class="qr" id="qr" role="img" aria-label="QR code for the tablet reader's address"></div>
         <ol class="steps">
-          <li>Point the iPad's Camera at the code and tap the link, or type the address below into Safari.</li>
-          <li>In Safari, tap Share, then <strong>Add to Home Screen</strong>, so it opens like an app.</li>
+          <li>Point the tablet's camera at the code and tap the link, or type the address below into the browser.</li>
+          <li>So it opens like an app, add it to the home screen. On an iPad, in Safari: tap Share, then <strong>Add to Home Screen</strong>. On Android, in Chrome: tap ⋮, then <strong>Add to home screen</strong>.</li>
         </ol>
       </div>
       <div class="address"><code id="readerAddress">…</code><button type="button" class="secondary" data-copy="readerAddress">Copy</button></div>
     </div>
 
-    <p class="help">The Kindle or iPad has to be on the same Wi-Fi as this computer. If your computer asks whether Early Edition Kids may accept incoming network connections, choose Allow: that is how the reader reaches it.</p>
+    <p class="help">The Kindle or tablet has to be on the same Wi-Fi as this computer. If your computer asks whether Early Edition Kids may accept incoming network connections, choose Allow: that is how the reader reaches it.</p>
   </section>
 
   <div class="actions">
-    <p class="status" id="readerStatus" role="status"><span class="dot" aria-hidden="true"></span><span id="readerStatusText">Waiting for your Kindle or iPad to fetch today's paper…</span></p>
+    <p class="status" id="readerStatus" role="status"><span class="dot" aria-hidden="true"></span><span id="readerStatusText">Waiting for your Kindle or tablet to fetch today's paper…</span></p>
     <div class="buttons">
       <button type="button" class="secondary" id="skipReader">Skip for now</button>
       <button type="button" id="finishReader" hidden>Open the dashboard</button>

@@ -15,7 +15,7 @@ docker run -d --name early-edition-kids --restart unless-stopped \
 ```
 
 - **`GENERATE_AT`** makes the paper every morning at that time, London time. If the server starts later in the day and there's no paper yet, it makes one straight away.
-- **Port 8080** is for the Kindle and the iPad reader, so it's open to your network.
+- **Port 8080** is for the Kindle and the tablet reader, so it's open to your network.
 - **Port 8081** is the parent dashboard, at <http://localhost:8081/dashboard/>, or the same port on the computer's address from your phone. **`DASHBOARD_PASSWORD`** makes it ask for that password, and keeps you signed in for 30 days (add `-e DASHBOARD_USER=...` to ask for a user name too). It is plain HTTP, so keep it on your home network, or put an HTTPS proxy in front to use it from outside.
 - **Without `DASHBOARD_PASSWORD`** the dashboard has no login at all. Then use `-p 127.0.0.1:8081:8081` so it only opens on the computer itself, or put it behind a proxy that asks for a login, such as Authelia or Tailscale.
 - **Data** (issues, reading history, settings) lives in the `early-edition-kids` Docker volume.
@@ -32,9 +32,9 @@ The built-in settings are an example, for an 8-year-old football fan in the UK. 
 
 Add a `profiles:` list to the config (there is a commented-out example at the end of `config.example.yaml`). Each child gets their own paper, reading history and dashboard; anything not set in a profile comes from the rest of the file. List the child who already uses it first: they keep the existing paper and Kindle address. Each other child's Kindle uses the same address with `/p/<id>` added, such as `http://192.168.1.50:8080/p/younger`, and the dashboard gets a switcher at the top. [Settings](settings.md#more-than-one-child) has the details, including what each child's paper costs. This works the same in the desktop app.
 
-## The iPad reader's address
+## The tablet reader's address
 
-The dashboard's **Devices** page shows the iPad reader's address and a QR code. If that address doesn't open on the iPad, set `-e KINDLE_BASE_URL=http://192.168.1.50:8080` (the address the Kindle uses) and restart the server. [Reading on an iPad](ipad.md) walks through it.
+The dashboard's **Devices** page shows the tablet reader's address and a QR code. If that address doesn't open on the tablet, set `-e KINDLE_BASE_URL=http://192.168.1.50:8080` (the address the Kindle uses) and restart the server. [Reading on an iPad](ipad.md) walks through it.
 
 ## Kubernetes
 

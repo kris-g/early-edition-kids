@@ -388,7 +388,7 @@ Both readers show each story's source photo: the iPad as it came, the Kindle (fr
 
 ## iPad reader (added 16 November 2026)
 
-A home-screen web app for the child (`reader/`, plain TypeScript and Vite), the same paper as the Kindle with photos and colour. Design: `docs/mockups/ipad-reader/`.
+A home-screen web app for the child (`reader/`, plain TypeScript and Vite), the same paper as the Kindle with photos and colour. Design: `docs/mockups/ipad-reader/`. The name is historical: it runs on any tablet, an iPad in Safari or an Android tablet in Chrome, and what parents read calls it the tablet reader. On a screen too small for the whole front page (a 7-inch tablet), the front page scrolls and its story list is one column.
 
 - **Where.** Served on the Kindle port only, at `<mount>/read/` for every profile mount (`/read/` for the root owner, `/p/<id>/read/` for each profile); never on the dashboard port. One build serves every mount: its assets and API calls are relative (`../api/issue/today`, `../api/issue/<date>`, `../api/events`, `../api/reader`, and payload paths joined onto the mount). `<mount>/read` redirects to `<mount>/read/`.
 - **Home screen.** `<mount>/read/manifest.webmanifest` is written per mount: `name` and `short_name` are the profile's `title`, `start_url` and `scope` are that mount's `read/`, `display: standalone`. The page carries the title as `apple-mobile-web-app-title`, an `apple-touch-icon` (the sunrise mark), and a Content-Security-Policy that allows only the home server. Fonts (Playfair Display, Noto Serif, Noto Sans; OFL) are part of the build. There is no service worker: it would need HTTPS, and the reader runs over plain HTTP on the LAN.

@@ -6,7 +6,7 @@ Start with the tours if you want to see what it does, and the spec if you want t
 |---|---|
 | [Running it with Docker](docker.md) | The server on a home server, NAS or Raspberry Pi instead of the desktop app. |
 | [The Kindle screens](kindle.md) | What the child sees: front page, today's paper, a story, back issues. |
-| [Reading on an iPad](ipad.md) | Setting up the iPad reader as a home-screen app, step by step, and what the child sees. |
+| [Reading on a tablet](ipad.md) | Setting up the reader on an iPad or an Android tablet as a home-screen app, step by step, and what the child sees. |
 | [The parent dashboard](dashboard.md) | Annotated screenshots of each dashboard page. |
 | [Settings](settings.md) | Every setting in `config.yaml`, what is set on the dashboard instead, and papers for more than one child. |
 | [Architecture](architecture.md) | The system overview, the daily pipeline and the morning sync. |

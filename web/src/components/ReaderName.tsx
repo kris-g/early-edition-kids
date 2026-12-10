@@ -63,7 +63,7 @@ export function ReaderName() {
             </Button>
           </div>
           <p className="m-0 text-[13px] leading-[1.45] text-muted">
-            Under the masthead on the Kindle and iPad: <span className="font-semibold text-ink">{line}</span>. The share cards start with it
+            Under the masthead on the Kindle and tablet: <span className="font-semibold text-ink">{line}</span>. The share cards start with it
             too. It stays on this computer and is never sent to the AI. The Kindle shows a change with the next paper.
           </p>
           {done && (

@@ -343,7 +343,7 @@ export function waitingHtml(kind: 'not_ready' | 'offline', title: string, today:
     kind === 'not_ready'
       ? `<h2>Today’s paper isn’t ready yet</h2><p class="teaser">It’s being written now. Yesterday’s paper is in Back issues while you wait.</p>
          <div class="actions"><button class="btn go" data-act="yesterday">Yesterday’s paper ${icon('arrow')}</button>${check}</div>`
-      : `<h2>Can’t reach the news right now</h2><p class="teaser">The paper comes over the home Wi-Fi. When the iPad is back on it, check again.</p>
+      : `<h2>Can’t reach the news right now</h2><p class="teaser">The paper comes over the home Wi-Fi. When this tablet is back on it, check again.</p>
          <div class="actions">${check}</div>`
   return `<section class="front waiting">
     ${masthead(title, today, null, '<span></span>', name)}

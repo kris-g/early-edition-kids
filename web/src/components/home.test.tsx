@@ -12,9 +12,9 @@ describe('NoDeviceYet', () => {
       </MemoryRouter>,
     )
 
-  it('points at the Devices page until a Kindle or an iPad has asked for a paper', () => {
+  it('points at the Devices page until a Kindle or a tablet has asked for a paper', () => {
     prompt(null)
-    expect(screen.getByRole('link', { name: /No Kindle or iPad has picked up a paper yet/ })).toHaveAttribute('href', '/devices')
+    expect(screen.getByRole('link', { name: /No Kindle or tablet has picked up a paper yet/ })).toHaveAttribute('href', '/devices')
   })
 
   it('goes once one has, and while the summary is still loading', () => {

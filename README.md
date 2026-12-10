@@ -58,7 +58,7 @@ Leave the Kindle in KOReader overnight: plugins only run while KOReader is open.
 
 - **The dashboard** shows what was read, and lets you hide or add stories, pick topics and choose the AI model. [The dashboard tour](docs/dashboard.md) shows each page.
 - **Age, interests and news sources** are in a settings file, which starts as an example for an 8-year-old football fan in the UK. Choose **Edit the paper's settings file…** from the app's menu. [Settings](docs/settings.md) explains each setting, including papers for [more than one child](docs/settings.md#more-than-one-child).
-- **An iPad** can read the same paper, with photos and colour: the dashboard's **Devices** page has a QR code. See [Reading on an iPad](docs/ipad.md).
+- **A tablet**, an iPad or an Android one, can read the same paper, with photos and colour: the dashboard's **Devices** page has a QR code. See [Reading on a tablet](docs/ipad.md).
 
 Everything runs on London time and the feeds are British, so it suits a UK reader best.
 
@@ -72,7 +72,7 @@ Everything runs on London time and the feeds are British, so it suits a UK reade
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/architecture/system-dark.svg">
-  <img src="docs/images/architecture/system-light.svg" alt="How Early Edition Kids fits together: feeds and AI models into the server on a home machine, out to a Kindle or an iPad and the parent's phone">
+  <img src="docs/images/architecture/system-light.svg" alt="How Early Edition Kids fits together: feeds and AI models into the server on a home machine, out to a Kindle or a tablet and the parent's phone">
 </picture>
 
 More in [the docs](docs/README.md): [the Kindle screens](docs/kindle.md), [the parent dashboard](docs/dashboard.md), [architecture](docs/architecture.md) and [the model comparison](docs/model-comparison.md).

@@ -86,10 +86,10 @@ theme switch).
 - **Topics**: each topic with its description, an on/off switch (off is the API's `block`) and a Pin toggle, and
   "5 of 6 on" in the header. Details opens a row's base and effective weight and its shown, opened and engaged
   counts.
-- **Devices**: the child's Kindle server address and the plugin's install steps, and the iPad reader's address
+- **Devices**: the child's Kindle server address and the plugin's install steps, and the tablet reader's address
   with a QR code, then "About this server": its version, what it runs on and how long it has been running
-  (`GET /api/dashboard/about`, the same for every child). Today and the Overview point here until a Kindle or an
-  iPad has asked for a paper.
+  (`GET /api/dashboard/about`, the same for every child). Today and the Overview point here until a Kindle or a
+  tablet has asked for a paper.
 - **Back issues**, **Recent runs** and **More** (links, home-screen help, and "Signed in through Authelia" or, with the server's own sign-in, "Sign out").
 
 ## Develop with the mock API

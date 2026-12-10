@@ -9,9 +9,9 @@ export function parseSeen(body: unknown): string | null {
   return typeof v === "string" && !Number.isNaN(Date.parse(v)) ? v : null;
 }
 
-/** "Connected: a Kindle or iPad fetched the paper at 06:42." once one has, in London time like the rest of the app. */
+/** "Connected: a Kindle or tablet fetched the paper at 06:42." once one has, in London time like the rest of the app. */
 export function connectedText(seenAt: string | null): string | null {
   if (!seenAt) return null;
   const time = new Date(seenAt).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/London" });
-  return `Connected: a Kindle or iPad fetched the paper at ${time}.`;
+  return `Connected: a Kindle or tablet fetched the paper at ${time}.`;
 }

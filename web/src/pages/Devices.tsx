@@ -7,7 +7,7 @@ import { PageHeader } from '../components/ui'
 export function Devices() {
   return (
     <div className="flex flex-col gap-4">
-      <PageHeader title="Devices" subtitle="Put the paper on a Kindle or an iPad" />
+      <PageHeader title="Devices" subtitle="Put the paper on a Kindle or a tablet" />
       <SetUpKindle />
       <ReadOnIpad />
       <ReaderName />

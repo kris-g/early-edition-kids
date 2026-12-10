@@ -9,7 +9,7 @@ import { Devices } from './Devices'
 afterEach(() => vi.unstubAllGlobals())
 
 describe('Devices', () => {
-  it('has the Kindle and the iPad setup, with the addresses for the child shown now, and not the server', () => {
+  it('has the Kindle and the tablet setup, with the addresses for the child shown now, and not the server', () => {
     vi.stubGlobal('fetch', vi.fn<typeof fetch>(async () => jsonResponse({})))
     render(
       <ProfilesContext.Provider
@@ -29,7 +29,7 @@ describe('Devices', () => {
     )
     expect(screen.getByRole('heading', { level: 1, name: 'Devices' })).toBeInTheDocument()
     expect(screen.getByRole('region', { name: 'Set up a Kindle' })).toBeInTheDocument()
-    expect(screen.getByRole('region', { name: 'Read on an iPad' })).toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'Read on a tablet' })).toBeInTheDocument()
     expect(screen.getByText('http://192.168.1.50:8080')).toBeInTheDocument()
     expect(screen.getByText('http://192.168.1.50:8080/read/')).toBeInTheDocument()
     expect(screen.queryByRole('region', { name: 'About this server' })).toBeNull()

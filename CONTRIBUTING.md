@@ -8,7 +8,7 @@ The spec is [`docs/DESIGN.md`](docs/DESIGN.md), and [`docs/CONTRACT.md`](docs/CO
 |---|---|
 | [`server/`](server/README.md) | Node.js + TypeScript (Express) server: feeds, selection, rewriting, checking, SQLite, the Kindle API and the dashboard API. `server/Dockerfile` builds the image from the repo root and includes the built `web/` and `reader/` apps. |
 | [`web/`](web/README.md) | The parent dashboard: a React PWA served by the server at `/dashboard/`. Runs against a mock API for development. |
-| [`reader/`](reader/README.md) | The child's iPad reader: a home-screen web app served on the Kindle port at `/read/`. |
+| [`reader/`](reader/README.md) | The child's tablet reader (iPad or Android, still called the iPad reader in the code): a home-screen web app served on the Kindle port at `/read/`. |
 | [`plugin/`](plugin/README.md) | `earlyeditionkids.koplugin`, the KOReader plugin for the Kindle, with its tests and the KOReader emulator. |
 | [`desktop/`](desktop/README.md) | The desktop app: Electron, running the bundled server, for macOS, Windows and Linux. |
 | [`deploy/`](deploy/README.md) | Example Kubernetes manifests (`deploy/k8s/`) and a local multi-arch build script. |

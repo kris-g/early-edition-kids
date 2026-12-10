@@ -354,7 +354,7 @@ async function showReaderStep() {
   welcome.hidden = true;
   readerStep.hidden = false;
   readerStep.classList.add("arriving");
-  document.title = "Set up a Kindle or iPad";
+  document.title = "Set up a Kindle or tablet";
   window.scrollTo(0, 0);
   const info = await window.eek.readerInfo();
   $("kindleAddress").textContent = info.kindleAddress;
