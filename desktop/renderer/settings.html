@@ -7,11 +7,29 @@
 <title>Welcome to Early Edition Kids</title>
 <link rel="stylesheet" href="settings.css">
 </head>
-<body>
-<main>
+<body class="loading">
+<div class="splash" id="splash" hidden>
+  <div class="splash-art">
+    <div class="glow"></div>
+    <svg class="mark" viewBox="0 0 48 48" aria-hidden="true">
+      <defs><clipPath id="aboveHorizon"><rect x="0" y="0" width="48" height="36"/></clipPath></defs>
+      <g clip-path="url(#aboveHorizon)"><path class="sun" d="M13 36a11 11 0 0 1 22 0z"/></g>
+      <path class="horizon" d="M6 36h36" pathLength="1"/>
+      <path class="ray ray1" d="M10.5 18.5l4 4" pathLength="1"/>
+      <path class="ray ray2" d="M24 12v6" pathLength="1"/>
+      <path class="ray ray3" d="M37.5 18.5l-4 4" pathLength="1"/>
+    </svg>
+  </div>
+  <h1 class="greeting" id="greeting" aria-label="Good morning">Good morning</h1>
+  <p class="tagline">Welcome to Early Edition Kids</p>
+  <button type="button" id="getStarted">Get started</button>
+</div>
+
+<main id="welcome">
   <header>
+    <p class="eyebrow" id="stepOne" hidden>Step 1 of 2</p>
     <h1 id="heading">Welcome to Early Edition Kids</h1>
-    <p class="lede" id="lede">A daily paper for your child's Kindle, made on this computer every morning. Three things to choose, then the dashboard opens.</p>
+    <p class="lede" id="lede">A daily paper for your child's Kindle, made on this computer every morning. Choose the AI and the time, then set up the Kindle or iPad.</p>
   </header>
 
   <form id="form" novalidate>
@@ -95,6 +113,55 @@
       <button type="submit" id="save">Start Early Edition Kids</button>
     </div>
   </form>
+</main>
+
+<main id="readerStep" hidden>
+  <header>
+    <p class="eyebrow">Step 2 of 2</p>
+    <h1>Set up a Kindle or iPad</h1>
+    <p class="lede">Today's paper is ready. Put it on your child's reader now, or skip this and do it later from the dashboard's Devices page.</p>
+  </header>
+
+  <section>
+    <fieldset class="choice">
+      <legend>Which will your child read on?</legend>
+      <div class="options">
+        <label><input type="radio" name="reader" value="kindle" checked><span>Kindle<small>With KOReader installed</small></span></label>
+        <label><input type="radio" name="reader" value="ipad"><span>iPad<small>In Safari, with photos and colour</small></span></label>
+      </div>
+    </fieldset>
+
+    <div id="kindlePanel">
+      <ol class="steps">
+        <li>The Kindle needs <a href="https://koreader.rocks/" target="_blank">KOReader</a>, which means a jailbroken Kindle. Download the plugin, <code>earlyeditionkids.koplugin-….zip</code>, from the <a href="https://github.com/kris-g/early-edition-kids/releases/latest" target="_blank">latest release</a> and unzip it.</li>
+        <li>Connect the Kindle by USB, copy the <code>earlyeditionkids.koplugin</code> folder into <code>koreader/plugins/</code>, and restart KOReader.</li>
+        <li>In KOReader, open <strong>Tools → Early Edition settings → Server address</strong>, type this address, then tap <strong>Save and check</strong>.
+          <div class="address"><code id="kindleAddress">…</code><button type="button" class="secondary" data-copy="kindleAddress">Copy</button></div>
+        </li>
+      </ol>
+    </div>
+
+    <div id="ipadPanel" hidden>
+      <div class="ipad">
+        <div class="qr" id="qr" role="img" aria-label="QR code for the iPad reader's address"></div>
+        <ol class="steps">
+          <li>Point the iPad's Camera at the code and tap the link, or type the address below into Safari.</li>
+          <li>In Safari, tap Share, then <strong>Add to Home Screen</strong>, so it opens like an app.</li>
+        </ol>
+      </div>
+      <div class="address"><code id="readerAddress">…</code><button type="button" class="secondary" data-copy="readerAddress">Copy</button></div>
+    </div>
+
+    <p class="help">The Kindle or iPad has to be on the same Wi-Fi as this computer. If your computer asks whether Early Edition Kids may accept incoming network connections, choose Allow: that is how the reader reaches it.</p>
+  </section>
+
+  <div class="actions">
+    <p class="status" id="readerStatus" role="status"><span class="dot" aria-hidden="true"></span><span id="readerStatusText">Waiting for your Kindle or iPad to fetch today's paper…</span></p>
+    <div class="buttons">
+      <button type="button" class="secondary" id="skipReader">Skip for now</button>
+      <button type="button" id="finishReader" hidden>Open the dashboard</button>
+    </div>
+  </div>
 </main>
 <script src="../build/settings.js"></script>
 </body>

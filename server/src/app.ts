@@ -47,7 +47,7 @@ import { CONTENT_TYPES, type ImageFetcher } from "./images.js";
 import { ensureKindlePhoto, kindleImageField } from "./kindlephoto.js";
 import { readerRouter, readerSettings } from "./reader.js";
 import { generateAll, resolveProfileLayout, type Profile } from "./profiles.js";
-import { markKindleSeen } from "./kindleseen.js";
+import { kindleSeenAt, markKindleSeen } from "./kindleseen.js";
 import { beforeReset, readingSince } from "./readingreset.js";
 import { parseWordToKnow, renderStory } from "./render.js";
 import { isIsoDate, londonDate } from "./timeutil.js";
@@ -315,6 +315,14 @@ function kindleRoutes(app: express.Express, profiles: AppProfile[], settings: Se
     const results = await generateAll(targets, date ?? londonDate(now), now, parseBool(req.query.force));
     const { status, body } = generateResponse(targets, results);
     res.status(status).json(body);
+  });
+
+  // When a Kindle or iPad last fetched a paper, from any profile: the desktop app's welcome window
+  // watches this to say "Connected" once the first one does.
+  app.get("/admin/seen", (req, res) => {
+    requireAdmin(req, settings);
+    const times = profiles.map((p) => kindleSeenAt(p.ctx.db)).filter((t): t is string => t !== null).sort();
+    res.set("Cache-Control", "no-store").json({ seen_at: times.at(-1) ?? null });
   });
 
   // Fetch the Sport page now (docs/sports-page.md section 3), for testing or after a failure.

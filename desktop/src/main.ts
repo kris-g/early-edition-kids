@@ -27,6 +27,8 @@ import { lanAddress } from "./network.js";
 import { ServerProcess, type ServerState } from "./serverProcess.js";
 import { isPractice, serverEnv, type AppPaths } from "./serverEnv.js";
 import { applyForm, parseStored, viewOf, type Sealer, type SettingsForm, type StoredSettings } from "./settings.js";
+import QRCode from "qrcode";
+import { parseSeen, readerAddressOf } from "./readerStep.js";
 import { newerRelease, type Release } from "./updates.js";
 
 const APP_NAME = "Early Edition Kids";
@@ -103,6 +105,8 @@ let settingsWindow: BrowserWindow | null = null;
 let release: Release | null = null;
 let generating = false;
 let quitting = false;
+/** The welcome window is on its second step, setting up a Kindle or iPad: closing it opens the dashboard. */
+let readerStep = false;
 
 const kindleAddress = () => `http://${lanAddress(os.networkInterfaces()) ?? "localhost"}:${settings.kindlePort}`;
 const dashboardUrl = () => `http://127.0.0.1:${settings.dashboardPort}/dashboard/`;
@@ -211,7 +215,9 @@ function openSettings() {
   win.on("closed", () => {
     settingsWindow = null;
     syncDock();
-    // Closing the welcome window without saving leaves the app waiting in the menu bar.
+    // Closing the welcome window without saving leaves the app waiting in the menu bar; closing it
+    // on the reader step is the same as Skip for now.
+    if (readerStep) finishReaderStep();
   });
   void win.loadFile(path.join(__dirname, "..", "renderer", "settings.html"));
   syncDock();
@@ -233,13 +239,52 @@ ipcMain.handle("settings:save", async (_event, form: SettingsForm & { openAtLogi
   if (canOpenAtLogin() && typeof form.openAtLogin === "boolean") app.setLoginItemSettings({ openAtLogin: form.openAtLogin, args: ["--hidden"] });
   await restartServer();
   updateMenu();
+  // The first time, the welcome window goes on to its second step: setting up a Kindle or iPad.
+  if (firstTime) {
+    readerStep = true;
+    return { ok: true, next: "reader" };
+  }
   settingsWindow?.close();
-  if (firstTime) openDashboard();
-  else if (dashboardWindow && !dashboardWindow.isDestroyed()) dashboardWindow.loadURL(dashboardUrl());
+  if (dashboardWindow && !dashboardWindow.isDestroyed()) dashboardWindow.loadURL(dashboardUrl());
   return { ok: true };
 });
 
 ipcMain.handle("settings:editConfig", () => editConfig());
+
+ipcMain.handle("reader:info", async () => {
+  const kindle = kindleAddress();
+  const reader = readerAddressOf(kindle);
+  const qr = await QRCode.toString(reader, { type: "svg", margin: 1, errorCorrectionLevel: "M", color: { dark: "#000000", light: "#ffffff" } });
+  return { kindleAddress: kindle, readerAddress: reader, qrSvg: qr };
+});
+
+/** When a Kindle or iPad last fetched a paper (GET /admin/seen on the Kindle port), or null. */
+ipcMain.handle("reader:seen", async () => {
+  try {
+    const res = await fetch(`http://127.0.0.1:${settings.kindlePort}/admin/seen`, {
+      headers: { "X-Admin-Token": settings.adminToken },
+      signal: AbortSignal.timeout(3000),
+    });
+    return res.ok ? parseSeen(await res.json()) : null;
+  } catch {
+    return null;
+  }
+});
+
+ipcMain.handle("reader:copy", (_event, text: unknown) => {
+  if (typeof text === "string") clipboard.writeText(text);
+});
+
+ipcMain.handle("reader:finish", () => {
+  finishReaderStep();
+  settingsWindow?.close();
+});
+
+function finishReaderStep() {
+  if (!readerStep) return;
+  readerStep = false;
+  openDashboard();
+}
 
 const canOpenAtLogin = () => process.platform === "darwin" || process.platform === "win32";
 

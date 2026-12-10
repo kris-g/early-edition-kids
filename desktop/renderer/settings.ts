@@ -1,5 +1,6 @@
 /** The settings window (the welcome window on first run). It talks to the app only through window.eek (src/preload.ts). */
 
+import { connectedText } from "../src/readerStep.js";
 import type { SettingsForm, SettingsView } from "../src/settings.js";
 
 interface View extends SettingsView {
@@ -12,8 +13,12 @@ declare global {
   interface Window {
     eek: {
       get(): Promise<View>;
-      save(form: SettingsForm & { openAtLogin?: boolean }): Promise<{ ok: true } | { ok: false; errors: string[] }>;
+      save(form: SettingsForm & { openAtLogin?: boolean }): Promise<{ ok: true; next?: "reader" } | { ok: false; errors: string[] }>;
       editConfig(): Promise<void>;
+      readerInfo(): Promise<{ kindleAddress: string; readerAddress: string; qrSvg: string }>;
+      readerSeen(): Promise<string | null>;
+      copy(text: string): Promise<void>;
+      finish(): Promise<void>;
     };
   }
 }
@@ -153,6 +158,7 @@ form.addEventListener("submit", async (event) => {
       openAtLogin: view.openAtLogin === null ? undefined : openAtLogin.checked,
     });
     if (!result.ok) showErrors(result.errors);
+    else if (result.next === "reader") void showReaderStep();
   } catch (err) {
     showErrors([(err as Error).message]);
   } finally {
@@ -160,4 +166,125 @@ form.addEventListener("submit", async (event) => {
   }
 });
 
-void load();
+// ---- first run: the splash ----
+
+const splash = $("splash");
+const getStarted = $<HTMLButtonElement>("getStarted");
+const welcome = $("welcome");
+
+/** "Good morning", a letter at a time, once the sunrise mark has drawn itself. */
+function spellGreeting() {
+  const greeting = $("greeting");
+  const text = greeting.textContent ?? "";
+  greeting.replaceChildren(
+    ...[...text].map((ch, i) => {
+      const span = document.createElement("span");
+      span.className = "letter";
+      span.setAttribute("aria-hidden", "true");
+      span.textContent = ch;
+      span.style.animationDelay = `${1.85 + i * 0.055}s`;
+      return span;
+    }),
+  );
+}
+
+function showSplash() {
+  spellGreeting();
+  splash.hidden = false;
+  welcome.hidden = true;
+  $("stepOne").hidden = false;
+  getStarted.focus({ preventScroll: true });
+}
+
+/** A click or a key before the end skips to it; Get started (or Enter once it shows) lifts the splash away. */
+function skipSplash() {
+  splash.classList.add("done");
+}
+
+function leaveSplash() {
+  if (splash.classList.contains("leaving")) return;
+  splash.classList.add("done", "leaving");
+  welcome.hidden = false;
+  welcome.classList.add("arriving");
+  const done = () => {
+    splash.hidden = true;
+    providerFocus();
+  };
+  splash.addEventListener("animationend", (e) => e.target === splash && done());
+  setTimeout(done, 700);
+}
+
+const providerFocus = () => document.querySelector<HTMLInputElement>('input[name="provider"]:checked')?.focus({ preventScroll: true });
+
+splash.addEventListener("click", (e) => {
+  if (e.target === getStarted) leaveSplash();
+  else skipSplash();
+});
+document.addEventListener("keydown", (e) => {
+  if (splash.hidden) return;
+  if (e.key === "Enter" || e.key === " ") {
+    e.preventDefault();
+    if (splash.classList.contains("done") || getComputedStyle(getStarted).opacity === "1") leaveSplash();
+    else skipSplash();
+  } else skipSplash();
+});
+
+// ---- first run: step 2, a Kindle or iPad ----
+
+const readerStep = $("readerStep");
+const readerStatus = $("readerStatus");
+const readerStatusText = $("readerStatusText");
+const skipReader = $<HTMLButtonElement>("skipReader");
+const finishReader = $<HTMLButtonElement>("finishReader");
+const readerPanels = { kindle: $("kindlePanel"), ipad: $("ipadPanel") };
+
+async function showReaderStep() {
+  welcome.hidden = true;
+  readerStep.hidden = false;
+  readerStep.classList.add("arriving");
+  document.title = "Set up a Kindle or iPad";
+  window.scrollTo(0, 0);
+  const info = await window.eek.readerInfo();
+  $("kindleAddress").textContent = info.kindleAddress;
+  $("readerAddress").textContent = info.readerAddress;
+  // The QR code is an SVG the app made from the reader's address, not text from anywhere else.
+  $("qr").innerHTML = info.qrSvg;
+  void watchForReader();
+}
+
+/** Every two seconds, ask whether a Kindle or iPad has fetched the paper yet, until one has. */
+async function watchForReader() {
+  const text = connectedText(await window.eek.readerSeen().catch(() => null));
+  if (!text) {
+    setTimeout(() => void watchForReader(), 2000);
+    return;
+  }
+  readerStatus.classList.add("connected");
+  readerStatusText.textContent = text;
+  skipReader.hidden = true;
+  finishReader.hidden = false;
+  finishReader.focus();
+}
+
+for (const input of document.querySelectorAll<HTMLInputElement>('input[name="reader"]')) {
+  input.addEventListener("change", () => {
+    readerPanels.kindle.hidden = input.value !== "kindle";
+    readerPanels.ipad.hidden = input.value !== "ipad";
+  });
+}
+
+for (const button of document.querySelectorAll<HTMLButtonElement>("button[data-copy]")) {
+  button.addEventListener("click", async () => {
+    await window.eek.copy($(button.dataset.copy!).textContent ?? "");
+    button.textContent = "Copied";
+    setTimeout(() => (button.textContent = "Copy"), 1500);
+  });
+}
+
+skipReader.addEventListener("click", () => void window.eek.finish());
+finishReader.addEventListener("click", () => void window.eek.finish());
+
+void load().then(() => {
+  if (!view.setupDone) showSplash();
+  document.body.classList.remove("loading");
+});

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { friendlyError } from "../src/logFile.js";
 import { lanAddress } from "../src/network.js";
+import { connectedText, parseSeen, readerAddressOf } from "../src/readerStep.js";
 import { isPractice, serverEnv, type AppPaths } from "../src/serverEnv.js";
 import { applyForm, defaultSettings, parseStored, viewOf, type Sealer, type SettingsForm } from "../src/settings.js";
 import { isNewer, newerRelease, parseVersion } from "../src/updates.js";
@@ -194,5 +195,25 @@ describe("why the server stopped, in a sentence", () => {
 
   it("falls back to pointing at the logs", () => {
     expect(friendlyError("", ports)).toBe("The server stopped. Show logs has the details.");
+  });
+});
+
+describe("the welcome window's reader step", () => {
+  it("puts the iPad reader on the Kindle's address", () => {
+    expect(readerAddressOf("http://192.168.1.50:8080")).toBe("http://192.168.1.50:8080/read/");
+    expect(readerAddressOf("http://192.168.1.50:8080/")).toBe("http://192.168.1.50:8080/read/");
+  });
+
+  it("reads seen_at from the server, and nothing else", () => {
+    expect(parseSeen({ seen_at: "2026-12-10T06:42:00.000Z" })).toBe("2026-12-10T06:42:00.000Z");
+    expect(parseSeen({ seen_at: null })).toBeNull();
+    expect(parseSeen({ seen_at: "soon" })).toBeNull();
+    expect(parseSeen(null)).toBeNull();
+  });
+
+  it("says Connected in London time once a reader has fetched the paper", () => {
+    expect(connectedText(null)).toBeNull();
+    expect(connectedText("2026-12-10T06:42:00.000Z")).toBe("Connected: a Kindle or iPad fetched the paper at 06:42.");
+    expect(connectedText("2026-07-10T05:42:00.000Z")).toBe("Connected: a Kindle or iPad fetched the paper at 06:42.");
   });
 });
