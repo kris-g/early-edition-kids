@@ -31,7 +31,7 @@ export function ReadOnIpad() {
               <Step n={1}>On the tablet, point the camera at the code and tap the link, or type the address into the browser.</Step>
               <Step n={2}>
                 So it opens like an app, add it to the home screen. On an iPad, in Safari: tap Share, then Add to Home Screen, then Add. On
-                Android, in Chrome: tap ⋮, then Add to home screen.
+                Android, in Chrome: tap the three-dot menu, then Add to home screen.
               </Step>
             </Steps>
             <p className="m-0 text-[13px] text-muted">

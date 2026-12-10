@@ -66,7 +66,7 @@ The app keeps its own reading history, separate from Safari's, so what was read 
 The same address and QR code, in Chrome:
 
 1. Open the reader's address in **Chrome**: point the camera at the QR code and tap the link, or type the address.
-2. Tap **⋮** (top right), then **Add to home screen**, and **Add**. Some tablets say **Install app** instead.
+2. Tap the three-dot menu (top right), then **Add to home screen**, and **Add**. Some tablets say **Install app** instead.
 3. Open the paper from the new icon from now on.
 
 Over plain `http://` on the home network, which is how the server is reached, Chrome adds a shortcut rather than installing an app: the icon opens the paper in a Chrome tab, with the address bar showing. Everything else works the same. The reader has been checked in Chrome at Android tablet sizes, portrait and landscape, down to 7-inch tablets; on a small tablet the front page scrolls to fit.
