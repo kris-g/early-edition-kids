@@ -17,7 +17,7 @@ You need:
 
 - **A Kindle with [KOReader](https://koreader.rocks/),** which means a jailbroken Kindle, on your home Wi-Fi.
 - **A Mac, Windows or Linux computer** on the same Wi-Fi, that is on in the morning.
-- **An AI key, once you want real stories:** an [Anthropic API key](https://console.anthropic.com/) or an [OpenRouter](https://openrouter.ai/) key. A paper costs about $0.35 with Claude Opus, so about $10 a month, and cheaper models can be chosen on the dashboard. You can try it without one.
+- **An AI key, once you want real stories:** an [Anthropic API key](https://platform.claude.com/settings/keys) or an [OpenRouter key](https://openrouter.ai/settings/keys). The app's settings window has a Get a key button for each. A paper costs about $0.35 with Claude Opus, so about $10 a month, and cheaper models can be chosen on the dashboard. You can try it without one.
 
 ### 1. Install the app
 
