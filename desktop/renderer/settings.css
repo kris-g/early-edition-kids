@@ -61,6 +61,26 @@ input[type="time"] { width: 140px; }
 input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent); }
 input:focus-visible, button:focus-visible, summary:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
+.choice { border: 0; padding: 0; margin: 0 0 4px; min-width: 0; }
+.choice legend { padding: 0; margin-bottom: 8px; color: var(--muted); font-size: 14px; }
+.options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.choice label {
+  margin: 0;
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 10px 12px;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  background: var(--field);
+  cursor: pointer;
+}
+.choice label:has(input:checked) { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.choice label:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.choice input { margin: 4px 0 0; accent-color: var(--accent); }
+.choice small { display: block; font-weight: 400; font-size: 13px; color: var(--muted); }
+.also button.link { padding: 0 2px; font-size: inherit; }
+
 .key { display: flex; gap: 8px; align-items: center; }
 .key input { flex: 1; min-width: 0; }
 .getkey {

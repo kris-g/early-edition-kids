@@ -26,6 +26,10 @@ const openrouterKey = $<HTMLInputElement>("openrouterKey");
 const clearAnthropic = $<HTMLButtonElement>("clearAnthropic");
 const clearOpenrouter = $<HTMLButtonElement>("clearOpenrouter");
 const practiceNote = $("practiceNote");
+const panels = { anthropic: $("anthropicPanel"), openrouter: $("openrouterPanel") };
+const alsoSaved = $("alsoSaved");
+const alsoText = $("alsoText");
+const providerInputs = [...document.querySelectorAll<HTMLInputElement>('input[name="provider"]')];
 const generateAt = $<HTMLInputElement>("generateAt");
 const phoneAccess = $<HTMLInputElement>("phoneAccess");
 const passwordRow = $("passwordRow");
@@ -41,6 +45,23 @@ const save = $<HTMLButtonElement>("save");
 let removeAnthropic = false;
 let removeOpenrouter = false;
 let view: View;
+type Provider = keyof typeof panels;
+let provider: Provider = "anthropic";
+const NAMES: Record<Provider, string> = { anthropic: "Anthropic", openrouter: "OpenRouter" };
+
+const keySaved = (p: Provider) =>
+  p === "anthropic" ? view.hasAnthropicKey && !removeAnthropic : view.hasOpenrouterKey && !removeOpenrouter;
+
+/** Show only the chosen provider's key field. A key already saved for the other one stays, and a line says so. */
+function choose(p: Provider) {
+  provider = p;
+  for (const input of providerInputs) input.checked = input.value === p;
+  panels.anthropic.hidden = p !== "anthropic";
+  panels.openrouter.hidden = p !== "openrouter";
+  const other: Provider = p === "anthropic" ? "openrouter" : "anthropic";
+  alsoSaved.hidden = !keySaved(other);
+  alsoText.textContent = `Your ${NAMES[other]} key is saved too, so its models stay on the dashboard.`;
+}
 
 function showSaved(input: HTMLInputElement, button: HTMLButtonElement, saved: boolean) {
   input.placeholder = saved ? "Saved. Leave empty to keep it." : input.id === "anthropicKey" ? "sk-ant-…" : "sk-or-…";
@@ -71,6 +92,7 @@ async function load() {
   }
   showSaved(anthropicKey, clearAnthropic, view.hasAnthropicKey);
   showSaved(openrouterKey, clearOpenrouter, view.hasOpenrouterKey);
+  choose(view.hasOpenrouterKey && !view.hasAnthropicKey ? "openrouter" : "anthropic");
   generateAt.value = view.generateAt;
   phoneAccess.checked = view.phoneAccess;
   passwordRow.hidden = !view.phoneAccess;
@@ -89,18 +111,22 @@ async function load() {
   updatePractice();
 }
 
+for (const input of providerInputs) input.addEventListener("change", () => choose(input.value as Provider));
+$("alsoRemove").addEventListener("click", () => (provider === "anthropic" ? clearOpenrouter : clearAnthropic).click());
 anthropicKey.addEventListener("input", updatePractice);
 openrouterKey.addEventListener("input", updatePractice);
 clearAnthropic.addEventListener("click", () => {
   removeAnthropic = true;
   anthropicKey.value = "";
   showSaved(anthropicKey, clearAnthropic, false);
+  choose(provider);
   updatePractice();
 });
 clearOpenrouter.addEventListener("click", () => {
   removeOpenrouter = true;
   openrouterKey.value = "";
   showSaved(openrouterKey, clearOpenrouter, false);
+  choose(provider);
   updatePractice();
 });
 phoneAccess.addEventListener("change", () => {

@@ -17,23 +17,37 @@
   <form id="form" novalidate>
     <section>
       <h2>The AI that writes the paper</h2>
-      <label for="anthropicKey">Anthropic API key</label>
-      <div class="key">
-        <input id="anthropicKey" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-…">
-        <button type="button" class="link" id="clearAnthropic" hidden>Remove</button>
-        <a class="getkey" href="https://platform.claude.com/settings/keys" target="_blank">Get a key</a>
-      </div>
-      <p class="help">Get a key opens the Claude Console. Sign in or make an account, make a new key, then copy it and paste it here. The key needs credit: add some under <a href="https://platform.claude.com/settings/billing" target="_blank">Billing</a>. Some Claude plans, such as Max and Team, include monthly API credit you can claim in claude.ai's billing settings. With Claude Opus writing and checking, a paper costs about $0.35, and you can choose cheaper models on the dashboard.</p>
+      <fieldset class="choice">
+        <legend>Pick one. You only need a key from the one you pick.</legend>
+        <div class="options">
+          <label><input type="radio" name="provider" value="anthropic"><span>Anthropic<small>Claude, which the paper is tuned for</small></span></label>
+          <label><input type="radio" name="provider" value="openrouter"><span>OpenRouter<small>Many models, Claude too</small></span></label>
+        </div>
+      </fieldset>
 
-      <label for="openrouterKey">OpenRouter API key <span class="optional">(optional)</span></label>
-      <div class="key">
-        <input id="openrouterKey" type="password" autocomplete="off" spellcheck="false" placeholder="sk-or-…">
-        <button type="button" class="link" id="clearOpenrouter" hidden>Remove</button>
-        <a class="getkey" href="https://openrouter.ai/settings/keys" target="_blank">Get a key</a>
+      <div id="anthropicPanel">
+        <label for="anthropicKey">Anthropic API key</label>
+        <div class="key">
+          <input id="anthropicKey" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-…">
+          <button type="button" class="link" id="clearAnthropic" hidden>Remove</button>
+          <a class="getkey" href="https://platform.claude.com/settings/keys" target="_blank">Get a key</a>
+        </div>
+        <p class="help">Get a key opens the Claude Console. Sign in or make an account, make a new key, then copy it and paste it here. The key needs credit: add some under <a href="https://platform.claude.com/settings/billing" target="_blank">Billing</a>. Some Claude plans, such as Max and Team, include monthly API credit you can claim in claude.ai's billing settings. With Claude Opus writing and checking, a paper costs about $0.35, and you can choose cheaper models on the dashboard.</p>
       </div>
-      <p class="help">For other models such as Kimi or DeepSeek, and Claude too. Use it instead of, or as well as, the Anthropic key. Get a key opens OpenRouter: sign in, make a new key, then copy it and paste it here. Add credit under <a href="https://openrouter.ai/settings/credits" target="_blank">Credits</a>.</p>
 
-      <p class="note" id="practiceNote"><strong>No key yet?</strong> Leave both empty to try it out. The stories are then practice text under the real headlines.</p>
+      <div id="openrouterPanel" hidden>
+        <label for="openrouterKey">OpenRouter API key</label>
+        <div class="key">
+          <input id="openrouterKey" type="password" autocomplete="off" spellcheck="false" placeholder="sk-or-…">
+          <button type="button" class="link" id="clearOpenrouter" hidden>Remove</button>
+          <a class="getkey" href="https://openrouter.ai/settings/keys" target="_blank">Get a key</a>
+        </div>
+        <p class="help">Get a key opens OpenRouter. Sign in, make a new key, then copy it and paste it here. Add credit under <a href="https://openrouter.ai/settings/credits" target="_blank">Credits</a>. You choose the models, such as Claude, Kimi or DeepSeek, on the dashboard.</p>
+      </div>
+
+      <p class="help also" id="alsoSaved" hidden><span id="alsoText"></span> <button type="button" class="link" id="alsoRemove">Remove it</button></p>
+
+      <p class="note" id="practiceNote"><strong>No key yet?</strong> Leave it empty to try it out. The stories are then practice text under the real headlines.</p>
     </section>
 
     <section>
