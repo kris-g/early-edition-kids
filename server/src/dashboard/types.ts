@@ -430,6 +430,8 @@ export type ShareStory = { id: number; topic: string; title: string; teaser: str
 export type ShareView = {
   /** Europe/London date the cards are for. */
   today: string;
+  /** The child's first name, if the parent gave one: the cards' starting name. */
+  name: string | null;
   streak: Streak;
   /** The last 14 days, oldest first. */
   fortnight: ReadingDay[];

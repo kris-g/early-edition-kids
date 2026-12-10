@@ -126,15 +126,19 @@
     <section>
       <div class="pair">
         <div>
+          <label for="childName">Their first name <span class="optional">(optional)</span></label>
+          <input id="childName" type="text" maxlength="20" autocomplete="off" spellcheck="false">
+        </div>
+        <div>
           <label for="childAge">Their age</label>
           <select id="childAge"></select>
         </div>
-        <div>
-          <label for="paperTitle">The paper's name</label>
-          <input id="paperTitle" type="text" maxlength="40" placeholder="Early Edition" spellcheck="false">
-        </div>
       </div>
-      <p class="help">The AI writes for this reading age and checks every story suits it. The name goes on the masthead each morning. Nothing on this page that could identify your child is sent to the AI.</p>
+      <div class="masthead" aria-hidden="true"><span class="mast-title" id="mastTitle">Early Edition</span><span class="mast-tag" id="mastTag">The news, written for you</span></div>
+      <p class="help">Their name finishes the line under the masthead on the Kindle and iPad, and starts on the share cards you can send to family. It stays on this computer and is never sent to the AI. The AI writes for their reading age, and checks every story suits it.</p>
+      <label for="paperTitle">The paper's name</label>
+      <input id="paperTitle" type="text" maxlength="40" placeholder="Early Edition" spellcheck="false">
+      <p class="help">On the iPad's masthead and in the Kindle's "is here!" message. The Kindle's masthead always says Early Edition.</p>
     </section>
 
     <section>

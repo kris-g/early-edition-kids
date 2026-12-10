@@ -162,6 +162,7 @@ export function shareView(): ShareView {
   const rec = db.issues.get(today)
   return {
     today,
+    name: null,
     streak: fortnight.streak,
     fortnight: fortnight.days,
     today_read: {

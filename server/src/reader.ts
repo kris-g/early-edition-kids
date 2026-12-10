@@ -9,6 +9,7 @@ import { existsSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import express, { Router, type Request, type Response } from "express";
 import type { Context } from "./pipeline.js";
+import { readerName } from "./readername.js";
 
 /** Newsprint white: the reader's ground, status bar and splash colour. */
 export const READER_THEME = "#fafaf7";
@@ -38,6 +39,8 @@ export function readerSettings(ctx: Context) {
     profile: ctx.profileId,
     profile_root: ctx.profileRoot,
     title: ctx.config.title,
+    // The child's first name for the masthead's line, or null (CONTRACT.md "Reader name").
+    name: readerName(ctx.db),
     mode: ctx.config.readerMode,
     age: ctx.config.childAge,
   };

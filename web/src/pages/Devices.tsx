@@ -1,3 +1,4 @@
+import { ReaderName } from '../components/ReaderName'
 import { ReadOnIpad } from '../components/ReadOnIpad'
 import { SetUpKindle } from '../components/SetUpKindle'
 import { PageHeader } from '../components/ui'
@@ -9,6 +10,7 @@ export function Devices() {
       <PageHeader title="Devices" subtitle="Put the paper on a Kindle or an iPad" />
       <SetUpKindle />
       <ReadOnIpad />
+      <ReaderName />
     </div>
   )
 }

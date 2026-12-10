@@ -1,7 +1,8 @@
 /**
  * Data for the dashboard's share cards (CONTRACT.md "Share cards"): one call returns what all six
  * cards need. The cards themselves are drawn in the browser; nothing here leaves the server unless
- * the parent shares a card. No child's name is stored or returned.
+ * the parent shares a card. The child's first name, if the parent gave one, is the cards' starting
+ * name (readername.ts); the parent can change it on the Share page.
  *
  * The cards count and list only stories read properly: one read too fast (CONTRACT.md "Read too
  * fast") isn't on them, so its reads count as not read here, though its minutes still count as
@@ -11,6 +12,7 @@
 import type { Row } from "../db.js";
 import type { Context } from "../pipeline.js";
 import { parseWordToKnow } from "../render.js";
+import { readerName } from "../readername.js";
 import { addDays } from "../timeutil.js";
 import { storyStats } from "../weights.js";
 import { closedEvents, readingView, type Closed } from "./stats.js";
@@ -122,6 +124,7 @@ export function shareView(ctx: Context, today: string): ShareView {
 
   return {
     today,
+    name: readerName(ctx.db),
     streak: fortnight.streak,
     fortnight: fortnight.days,
     today_read: {

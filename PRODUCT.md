@@ -37,7 +37,7 @@ A newspaper of the child's own: real news from real sources, rewritten and check
 
 ## Brand Commitments
 
-- The child sees the title "Early Edition" (configurable per profile), with the sunrise mark, the dated masthead with an issue number, the line "The news, written for you", the topic icons, and the round Read stamp.
+- The child sees the title "Early Edition" (configurable per profile), with the sunrise mark, the dated masthead with an issue number, the line "The news, written for you" (or "written for Sam" when the parent gives a first name), the topic icons, and the round Read stamp.
 - The Kindle paper is the reference: the iPad paper is the same paper, with colour and more photos.
 - Tone: curious and upbeat, never babyish, never frightening.
 

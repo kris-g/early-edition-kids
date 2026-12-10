@@ -17,6 +17,7 @@ import { londonDate } from "../timeutil.js";
 import { fullStreak, storyStats, topicStats } from "../weights.js";
 import { requireHeader } from "./guard.js";
 import { shareView } from "./share.js";
+import { ReaderNameError, readerName, setReaderName } from "../readername.js";
 import { sportUsageView } from "./sport.js";
 import { SportSettingsError, sportSettings, updateSportSettings } from "../sports/settings.js";
 import { unlockStatus } from "../sports/unlock.js";
@@ -130,6 +131,18 @@ export function dashboardApi(deps: DashboardDeps): Router {
       throw err;
     }
     res.json(sportSettingsView());
+  });
+
+  router.get("/reader-name", (_req, res) => {
+    res.json({ name: readerName(ctx.db) });
+  });
+  router.put("/reader-name", (req, res) => {
+    try {
+      res.json({ name: setReaderName(ctx.db, req.body) });
+    } catch (err) {
+      if (err instanceof ReaderNameError) throw new HttpError(400, err.message);
+      throw err;
+    }
   });
 
   router.get("/share", (_req, res) => {

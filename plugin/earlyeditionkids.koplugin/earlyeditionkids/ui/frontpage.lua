@@ -211,7 +211,7 @@ function FrontPage:build()
         W.VSpace(W.px(8)),
         W.DisplayText("Early Edition", 100, cw),
         W.VSpace(W.px(16)),
-        W.Label("The news, written for you", 24),
+        W.Label(m.tagline or "The news, written for you", 24),
     }, 0, "center")
     local items = {
         W.SplitRow(cw, W.Label(m.date_line or "", 24), m.number_text and W.Label(m.number_text, 24) or nil),

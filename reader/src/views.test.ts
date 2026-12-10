@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { myWeek } from './readlog'
 import { issue } from './test/fixtures'
-import { backIssuesHtml, finishedHtml, frontHtml, myWeekHtml, nextUnread, waitingHtml, type ViewCtx } from './views'
+import { backIssuesHtml, finishedHtml, frontHtml, masthead, myWeekHtml, nextUnread, tagline, waitingHtml, type ViewCtx } from './views'
 
 const ctx = (read: number[] = []): ViewCtx => {
   const i = issue()
@@ -65,5 +65,14 @@ describe('the screens', () => {
     const off = dom(waitingHtml('offline', 'Early Edition', '2026-11-16', true))
     expect(off.querySelector('h2')!.textContent).toBe('Can’t reach the news right now')
     expect(off.querySelector('button[disabled]')!.textContent).toContain('Checking')
+  })
+})
+
+describe('the masthead line', () => {
+  it('names the child when the parent gave a name, and escapes it', () => {
+    expect(tagline('Sam')).toBe('The news, written for Sam')
+    expect(tagline(null)).toBe('The news, written for you')
+    expect(tagline('  ')).toBe('The news, written for you')
+    expect(masthead('Early Edition', '2026-12-10', 3, '', 'Jo & <Bo>')).toContain('written for Jo &amp; &lt;Bo&gt;')
   })
 })

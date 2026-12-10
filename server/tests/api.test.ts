@@ -73,6 +73,24 @@ describe("Kindle API", () => {
     expect((await request(t.app).post("/admin/generate").set("X-Admin-Token", "nope")).status).toBe(403);
   });
 
+  it("puts the child's first name on the paper, the iPad's settings and the share cards", async () => {
+    t = makeApp();
+    await generateReq(t);
+    expect((await request(t.app).get("/api/issue/today")).body.reader_name).toBeNull();
+    expect((await request(t.app).put("/admin/reader-name").send({ name: "Sam" })).status).toBe(403);
+    const set = await request(t.app).put("/admin/reader-name").set(ADMIN).send({ name: "  Mary-Jo  " });
+    expect(set.body).toEqual({ name: "Mary-Jo" });
+    expect((await request(t.app).get("/api/issue/today")).body.reader_name).toBe("Mary-Jo");
+    expect((await request(t.app).get("/api/reader")).body.name).toBe("Mary-Jo");
+    expect((await t.agent.get("/api/dashboard/share")).body.name).toBe("Mary-Jo");
+    const bad = await t.agent.put("/api/dashboard/reader-name").set("X-Early-Edition", "1").send({ name: "<script>" });
+    expect(bad.status).toBe(400);
+    expect(bad.body.error).toMatch(/letters/);
+    const cleared = await t.agent.put("/api/dashboard/reader-name").set("X-Early-Edition", "1").send({ name: "" });
+    expect(cleared.body).toEqual({ name: null });
+    expect((await t.agent.get("/api/dashboard/reader-name")).body).toEqual({ name: null });
+  });
+
   it("says when a device last fetched a paper, to the admin token only", async () => {
     t = makeApp();
     expect((await request(t.app).get("/admin/seen")).status).toBe(403);

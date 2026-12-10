@@ -87,18 +87,19 @@ describe("the iPad reader on the Kindle port", () => {
     expect(root).toMatchObject({ name: "Early Edition", start_url: "/read/", scope: "/read/" });
   });
 
-  it("tells the reader its profile, title, mode and age", async () => {
+  it("tells the reader its profile, title, name, mode and age", async () => {
     t = makeApp({ profiles: TWO() });
     expect((await request(t.app).get("/api/reader")).body).toEqual({
       profile: "older",
       profile_root: true,
       title: "Early Edition",
+      name: null,
       mode: "scroll",
       age: 8,
     });
     const younger = await request(t.app).get("/p/younger/api/reader");
     expect(younger.headers["cache-control"]).toBe("no-store");
-    expect(younger.body).toEqual({ profile: "younger", profile_root: false, title: "Little <Edition> & Co", mode: "pages", age: 6 });
+    expect(younger.body).toEqual({ profile: "younger", profile_root: false, title: "Little <Edition> & Co", name: null, mode: "pages", age: 6 });
     expect((await t.agent.get("/api/reader")).status).toBe(404);
   });
 });

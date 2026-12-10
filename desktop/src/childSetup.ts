@@ -3,8 +3,8 @@
  * their football team, written into config.yaml (a copy of config.example.yaml) before the first paper.
  *
  * Only the first run does this: it rewrites the topics and feeds, which a parent may have changed by
- * hand later. The child's name is never asked for here: config.yaml holds nothing that identifies
- * them (docs/DESIGN.md 6).
+ * hand later. The child's first name is not written here: config.yaml holds nothing that identifies
+ * them (docs/DESIGN.md 6). main.ts sends it to the server's database instead.
  */
 
 import { isMap, isSeq, parseDocument, type Document, type YAMLMap } from "yaml";

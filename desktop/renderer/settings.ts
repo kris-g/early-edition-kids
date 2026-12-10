@@ -248,6 +248,7 @@ const childStep = $("childStep");
 const childForm = $<HTMLFormElement>("childForm");
 const childAge = $<HTMLSelectElement>("childAge");
 const paperTitle = $<HTMLInputElement>("paperTitle");
+const childName = $<HTMLInputElement>("childName");
 const teamSelect = $<HTMLSelectElement>("team");
 const nationSelect = $<HTMLSelectElement>("nation");
 const footballPanel = $("footballPanel");
@@ -279,13 +280,21 @@ const likeInputs = LIKES.map((name) => {
 const football = likeInputs[0];
 football.addEventListener("change", () => (footballPanel.hidden = !football.checked));
 
+/** A preview of the masthead with the name and the paper's name as typed. */
+function previewMasthead() {
+  $("mastTitle").textContent = paperTitle.value.trim() || "Early Edition";
+  $("mastTag").textContent = `The news, written for ${childName.value.replace(/\s+/g, " ").trim() || "you"}`;
+}
+childName.addEventListener("input", previewMasthead);
+paperTitle.addEventListener("input", previewMasthead);
+
 function showChildStep() {
   welcome.hidden = true;
   childStep.hidden = false;
   childStep.classList.add("arriving");
   document.title = "About your child";
   window.scrollTo(0, 0);
-  childAge.focus({ preventScroll: true });
+  childName.focus({ preventScroll: true });
 }
 
 $("childBack").addEventListener("click", () => {
@@ -296,6 +305,7 @@ $("childBack").addEventListener("click", () => {
 });
 
 const childValues = (): ChildForm => ({
+  name: childName.value,
   title: paperTitle.value,
   age: Number(childAge.value),
   interests: likeInputs.slice(1).filter((i) => i.checked).map((i) => i.value),

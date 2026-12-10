@@ -54,7 +54,13 @@ export const NATIONS = ["England", "Scotland", "Wales"] as const;
 export type Nation = (typeof NATIONS)[number];
 
 export interface ChildForm {
-  /** The name on the masthead. */
+  /**
+   * The child's first name, or "": the masthead's line on the Kindle and iPad and the share cards'
+   * starting name. It goes to the server's database (PUT /admin/reader-name), never into config.yaml
+   * and never to the AI.
+   */
+  name: string;
+  /** The paper's name, on the iPad's masthead. */
   title: string;
   age: number;
   /** Some of INTERESTS. */
@@ -72,10 +78,15 @@ export interface ChildForm {
 export const MIN_AGE = 5;
 export const MAX_AGE = 12;
 const MAX_TITLE = 40;
+/** As the server's readername.ts. */
+const MAX_NAME = 20;
 
 /** What's wrong with the page, as sentences for the parent; empty when it will do. */
 export function childErrors(form: ChildForm): string[] {
   const errors: string[] = [];
+  const name = form.name.replace(/\s+/g, " ").trim();
+  if (name.length > MAX_NAME) errors.push(`A first name can be up to ${MAX_NAME} letters.`);
+  else if (name && !/^\p{L}[\p{L}\p{M} '’.-]*$/u.test(name)) errors.push("A first name can have letters, spaces, hyphens and apostrophes.");
   if (form.title.trim().length > MAX_TITLE) errors.push(`The paper's name can be up to ${MAX_TITLE} characters.`);
   if (!Number.isInteger(form.age) || form.age < MIN_AGE || form.age > MAX_AGE) errors.push(`Choose an age from ${MIN_AGE} to ${MAX_AGE}.`);
   if (!form.football && form.interests.filter((i) => (INTERESTS as readonly string[]).includes(i)).length === 0) {

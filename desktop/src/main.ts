@@ -260,7 +260,8 @@ ipcMain.handle("settings:save", async (_event, form: SaveForm) => {
   if (canOpenAtLogin() && typeof form.openAtLogin === "boolean") app.setLoginItemSettings({ openAtLogin: form.openAtLogin, args: ["--hidden"] });
   await restartServer();
   updateMenu();
-  // The first time, the welcome window goes on to its second step: setting up a Kindle or iPad.
+  if (firstTime && form.child?.name.trim()) void sendReaderName(form.child.name);
+  // The first time, the welcome window goes on to its last step: setting up a Kindle or iPad.
   if (firstTime) {
     readerStep = true;
     return { ok: true, next: "reader" };
@@ -271,6 +272,30 @@ ipcMain.handle("settings:save", async (_event, form: SaveForm) => {
 });
 
 ipcMain.handle("settings:editConfig", () => editConfig());
+
+/**
+ * The child's first name, from the welcome window, into the server's database (PUT /admin/reader-name):
+ * the masthead's line and the share cards' starting name. The server has just been restarted, so this
+ * tries for up to 30 seconds while it comes up.
+ */
+async function sendReaderName(name: string) {
+  for (let tries = 0; tries < 60; tries++) {
+    try {
+      const res = await fetch(`http://127.0.0.1:${settings.kindlePort}/admin/reader-name`, {
+        method: "PUT",
+        headers: { "X-Admin-Token": settings.adminToken, "Content-Type": "application/json" },
+        body: JSON.stringify({ name }),
+        signal: AbortSignal.timeout(3000),
+      });
+      if (res.ok) return;
+      log.line(`could not save the child's name: the server answered ${res.status}`);
+      return;
+    } catch {
+      await new Promise((resolve) => setTimeout(resolve, 500));
+    }
+  }
+  log.line("could not save the child's name: the server didn't start");
+}
 
 ipcMain.handle("reader:info", async () => {
   const kindle = kindleAddress();

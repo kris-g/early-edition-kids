@@ -9,7 +9,7 @@ import { parseConfig } from "../../server/src/config.js";
 const EXAMPLE = readFileSync(path.join(import.meta.dirname, "../../server/config.example.yaml"), "utf8");
 const ALL = ["Science", "Space", "Animals and nature", "Games and tech", "Weather", "Weird but true"];
 const form = (over: Partial<ChildForm> = {}): ChildForm => ({
-  title: "Early Edition", age: 8, interests: ALL, football: true, team: "liverpool", nation: "England", mensOnly: true, sportPage: true, ...over,
+  name: "", title: "Early Edition", age: 8, interests: ALL, football: true, team: "liverpool", nation: "England", mensOnly: true, sportPage: true, ...over,
 });
 const load = (f: ChildForm) => {
   const text = applyChild(EXAMPLE, f);
@@ -68,10 +68,17 @@ describe("the welcome window's About your child page", () => {
     expect(TEAMS.find((t) => t.id === "brighton")?.slug).toBe("brighton-and-hove-albion");
   });
 
+  it("never writes the child's name into config.yaml", () => {
+    expect(load(form({ name: "Zebedee" })).text).not.toContain("Zebedee");
+  });
+
   it("says what's wrong in a sentence", () => {
     expect(childErrors(form())).toEqual([]);
     expect(childErrors(form({ age: 3 }))).toEqual(["Choose an age from 5 to 12."]);
     expect(childErrors(form({ football: false, interests: [] }))).toEqual(["Tick at least one thing your child likes."]);
     expect(childErrors(form({ title: "x".repeat(41) }))).toHaveLength(1);
+    expect(childErrors(form({ name: " Mary-Jo O'Neil " }))).toEqual([]);
+    expect(childErrors(form({ name: "<b>" }))).toEqual(["A first name can have letters, spaces, hyphens and apostrophes."]);
+    expect(childErrors(form({ name: "x".repeat(21) }))).toEqual(["A first name can be up to 20 letters."]);
   });
 });

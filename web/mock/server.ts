@@ -175,8 +175,18 @@ app.get('/api/dashboard/calendar', (req, res) => {
   res.json(calendarView(month))
 })
 
+let readerName: string | null = null
+app.get('/api/dashboard/reader-name', (_req, res) => {
+  res.json({ name: readerName })
+})
+app.put('/api/dashboard/reader-name', (req, res) => {
+  const name = typeof req.body?.name === 'string' ? req.body.name.trim() : ''
+  if (name.length > 20) return fail(res, 400, 'A name can be up to 20 letters.')
+  readerName = name || null
+  res.json({ name: readerName })
+})
 app.get('/api/dashboard/share', (_req, res) => {
-  res.json(shareView())
+  res.json({ ...shareView(), name: readerName })
 })
 
 app.get('/api/dashboard/ai', (_req, res) => {

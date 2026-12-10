@@ -30,6 +30,8 @@ export interface Issue {
   version: number
   fallback: boolean
   title: string
+  /** The child's first name for the masthead's line (CONTRACT.md "Reader name"). Older servers leave it out. */
+  reader_name?: string | null
   number: number
   created_at: string
   stories: ApiStory[]
@@ -128,6 +130,8 @@ export interface ReaderSettings {
   profile: string
   profile_root: boolean
   title: string
+  /** The child's first name, or null. Older servers leave it out. */
+  name?: string | null
   mode: ReaderMode
   age: number
 }

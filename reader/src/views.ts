@@ -64,12 +64,15 @@ function datelineMiddle(status: DatelineStatus): string {
 }
 
 /** The dateline, masthead and its rules: the top of every front page. */
-export function masthead(title: string, date: string, number: number | null, middle: string): string {
+/** The line under the masthead: the child's first name when the parent gave one, else "you". */
+export const tagline = (name?: string | null) => `The news, written for ${name?.trim() ? esc(name.trim()) : 'you'}`
+
+export function masthead(title: string, date: string, number: number | null, middle: string, name?: string | null): string {
   return `<div class="dateline"><span>${esc(longDate(date))}</span>${middle}<span>${number ? `No. ${number}` : ''}</span></div>
     <header class="mast">
       ${icon('sun', 'sun')}
       <h1>${esc(title)}</h1>
-      <p class="tag">The news, written for you</p>
+      <p class="tag">${tagline(name)}</p>
     </header>`
 }
 
@@ -85,7 +88,7 @@ export function frontHtml(c: ViewCtx, status: DatelineStatus, strip = ''): strin
   const rest = stories.filter((s) => s !== lead)
   return `
     <section class="front">
-      ${masthead(c.issue.title, c.issue.date, c.issue.number, datelineMiddle(status))}
+      ${masthead(c.issue.title, c.issue.date, c.issue.number, datelineMiddle(status), c.issue.reader_name)}
       <div class="front-main">
         <article class="lead" data-topic="${topicKey(lead.topic)}">
           <figure class="lead-photo" data-go="${li}">
@@ -332,7 +335,7 @@ export function myWeekHtml(m: WeekModel): string {
 }
 
 /** Today's paper isn't there yet, or the server can't be reached and there is no paper kept. */
-export function waitingHtml(kind: 'not_ready' | 'offline', title: string, today: string, checking: boolean): string {
+export function waitingHtml(kind: 'not_ready' | 'offline', title: string, today: string, checking: boolean, name?: string | null): string {
   const check = checking
     ? `<button class="btn" disabled>${icon('refresh', 'spin')}Checking…</button>`
     : `<button class="btn" data-act="check">${icon('refresh')}Check for news</button>`
@@ -343,12 +346,12 @@ export function waitingHtml(kind: 'not_ready' | 'offline', title: string, today:
       : `<h2>Can’t reach the news right now</h2><p class="teaser">The paper comes over the home Wi-Fi. When the iPad is back on it, check again.</p>
          <div class="actions">${check}</div>`
   return `<section class="front waiting">
-    ${masthead(title, today, null, '<span></span>')}
+    ${masthead(title, today, null, '<span></span>', name)}
     <div class="wait-body">${text}
       <div class="actions small"><button class="btn" data-act="backissues">Back issues</button><button class="btn" data-act="myweek">My week</button></div>
     </div>
   </section>`
 }
 
-export const loadingHtml = (title: string, today: string) =>
-  `<section class="front waiting">${masthead(title, today, null, '<span></span>')}<div class="wait-body"><p class="quiet">Getting today’s paper…</p></div></section>`
+export const loadingHtml = (title: string, today: string, name?: string | null) =>
+  `<section class="front waiting">${masthead(title, today, null, '<span></span>', name)}<div class="wait-body"><p class="quiet">Getting today’s paper…</p></div></section>`

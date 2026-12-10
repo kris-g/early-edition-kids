@@ -116,6 +116,7 @@ profiles:
 
 These are kept in each child's own database, so with more than one child each has their own:
 
+- **Devices page:** the child's first name, for the line under the masthead and the share cards. This is the one place a name goes: never in `config.yaml`, and never to the AI.
 - **Topics page:** pin a topic so it appears more, or block it so it never appears.
 - **AI page:** the model that writes and the one that checks, how hard each thinks, and a monthly spending limit. Until these are set, the `LLM_MODEL` and related environment variables apply.
 - **Sport page:** whether the child has the Sport page, how much of today's paper to read before it opens, and how quickly a story can be read and still count. Until these are set, the `sports` block in `config.yaml` applies.

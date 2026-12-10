@@ -96,6 +96,15 @@ function Models.storiesLine(n, minutes)
     return plural(n, "story", "stories") .. " · about " .. plural(minutes, "minute", "minutes")
 end
 
+--- The line under the masthead: "The news, written for Sam" when the server sends the child's
+--- first name (CONTRACT.md "Reader name"), else "The news, written for you".
+function Models.tagline(name)
+    if type(name) == "string" and name:match("%S") then
+        return "The news, written for " .. name
+    end
+    return "The news, written for you"
+end
+
 --[[--
 Front page model.
 
@@ -107,6 +116,7 @@ function Models.frontPage(opts)
     local date = opts.date or opts.today
     m.date_line = Clock.mastheadDate(date)
     m.has_issue = opts.idx ~= nil
+    m.tagline = Models.tagline(opts.idx and opts.idx.reader_name)
     if not m.has_issue then
         m.number_text = nil
         m.card_title = "Today's paper"

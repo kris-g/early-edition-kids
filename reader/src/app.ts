@@ -471,6 +471,10 @@ export class ReaderApp {
     return this.issue?.title || this.settings.title || 'Early Edition'
   }
 
+  private readerName(): string | null {
+    return this.issue?.reader_name ?? this.settings.name ?? null
+  }
+
   render(): void {
     this.scrollCleanup?.()
     this.scrollCleanup = null
@@ -481,10 +485,10 @@ export class ReaderApp {
     const today = this.today()
     switch (this.screen) {
       case 'loading':
-        this.stage.innerHTML = loadingHtml(this.title(), today)
+        this.stage.innerHTML = loadingHtml(this.title(), today, this.readerName())
         break
       case 'waiting':
-        this.stage.innerHTML = waitingHtml(this.todayStatus === 'not_ready' ? 'not_ready' : 'offline', this.title(), today, this.checking)
+        this.stage.innerHTML = waitingHtml(this.todayStatus === 'not_ready' ? 'not_ready' : 'offline', this.title(), today, this.checking, this.readerName())
         break
       case 'front':
         if (!this.issue || !this.issue.stories.length) {
