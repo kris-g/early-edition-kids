@@ -1,5 +1,6 @@
 /** The settings window (the welcome window on first run). It talks to the app only through window.eek (src/preload.ts). */
 
+import { INTERESTS, MAX_AGE, MIN_AGE, NATIONS, TEAMS, type ChildForm, type Nation } from "../src/childOptions.js";
 import { connectedText } from "../src/readerStep.js";
 import type { SettingsForm, SettingsView } from "../src/settings.js";
 
@@ -13,7 +14,8 @@ declare global {
   interface Window {
     eek: {
       get(): Promise<View>;
-      save(form: SettingsForm & { openAtLogin?: boolean }): Promise<{ ok: true; next?: "reader" } | { ok: false; errors: string[] }>;
+      check(form: SettingsForm & { openAtLogin?: boolean }): Promise<{ ok: true } | { ok: false; errors: string[] }>;
+      save(form: SettingsForm & { openAtLogin?: boolean; child?: ChildForm }): Promise<{ ok: true; next?: "reader" } | { ok: false; errors: string[] }>;
       editConfig(): Promise<void>;
       readerInfo(): Promise<{ kindleAddress: string; readerAddress: string; qrSvg: string }>;
       readerSeen(): Promise<string | null>;
@@ -94,6 +96,8 @@ async function load() {
     $("lede").textContent = "Changes take effect straight away: the paper's server restarts when you save.";
     save.textContent = "Save";
     document.title = "Early Edition Kids settings";
+  } else {
+    save.textContent = "Next";
   }
   showSaved(anthropicKey, clearAnthropic, view.hasAnthropicKey);
   showSaved(openrouterKey, clearOpenrouter, view.hasOpenrouterKey);
@@ -140,12 +144,7 @@ phoneAccess.addEventListener("change", () => {
 });
 $("editConfig").addEventListener("click", () => void window.eek.editConfig());
 
-form.addEventListener("submit", async (event) => {
-  event.preventDefault();
-  save.disabled = true;
-  showErrors([]);
-  try {
-    const result = await window.eek.save({
+const formValues = () => ({
       anthropicKey: anthropicKey.value,
       openrouterKey: openrouterKey.value,
       clearAnthropicKey: removeAnthropic,
@@ -156,7 +155,21 @@ form.addEventListener("submit", async (event) => {
       kindlePort: Number(kindlePort.value),
       dashboardPort: Number(dashboardPort.value),
       openAtLogin: view.openAtLogin === null ? undefined : openAtLogin.checked,
-    });
+});
+
+form.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  save.disabled = true;
+  showErrors([]);
+  try {
+    // The first time, this page is checked and the child's page comes next; the save is at the end of that.
+    if (!view.setupDone) {
+      const checked = await window.eek.check(formValues());
+      if (checked.ok) showChildStep();
+      else showErrors(checked.errors);
+      return;
+    }
+    const result = await window.eek.save(formValues());
     if (!result.ok) showErrors(result.errors);
     else if (result.next === "reader") void showReaderStep();
   } catch (err) {
@@ -229,7 +242,96 @@ document.addEventListener("keydown", (e) => {
   } else skipSplash();
 });
 
-// ---- first run: step 2, a Kindle or iPad ----
+// ---- first run: step 2, about the child ----
+
+const childStep = $("childStep");
+const childForm = $<HTMLFormElement>("childForm");
+const childAge = $<HTMLSelectElement>("childAge");
+const paperTitle = $<HTMLInputElement>("paperTitle");
+const teamSelect = $<HTMLSelectElement>("team");
+const nationSelect = $<HTMLSelectElement>("nation");
+const footballPanel = $("footballPanel");
+const childErrorsBox = $("childErrors");
+const start = $<HTMLButtonElement>("start");
+
+const option = (value: string, text: string, selected = false) => {
+  const o = document.createElement("option");
+  o.value = value;
+  o.textContent = text;
+  o.selected = selected;
+  return o;
+};
+for (let age = MIN_AGE; age <= MAX_AGE; age++) childAge.append(option(String(age), `${age} years old`, age === 8));
+for (const t of [...TEAMS].sort((a, b) => a.topic.localeCompare(b.topic))) teamSelect.append(option(t.id, t.topic.replace(/ FC$/, "")));
+for (const n of NATIONS) nationSelect.append(option(n, n));
+
+const LIKES = ["Football", ...INTERESTS];
+const likeInputs = LIKES.map((name) => {
+  const label = document.createElement("label");
+  const input = document.createElement("input");
+  input.type = "checkbox";
+  input.value = name;
+  input.checked = true;
+  label.append(input, name);
+  $("likes").append(label);
+  return input;
+});
+const football = likeInputs[0];
+football.addEventListener("change", () => (footballPanel.hidden = !football.checked));
+
+function showChildStep() {
+  welcome.hidden = true;
+  childStep.hidden = false;
+  childStep.classList.add("arriving");
+  document.title = "About your child";
+  window.scrollTo(0, 0);
+  childAge.focus({ preventScroll: true });
+}
+
+$("childBack").addEventListener("click", () => {
+  childStep.hidden = true;
+  welcome.hidden = false;
+  document.title = "Welcome to Early Edition Kids";
+  window.scrollTo(0, 0);
+});
+
+const childValues = (): ChildForm => ({
+  title: paperTitle.value,
+  age: Number(childAge.value),
+  interests: likeInputs.slice(1).filter((i) => i.checked).map((i) => i.value),
+  football: football.checked,
+  team: teamSelect.value || null,
+  nation: (nationSelect.value || null) as Nation | null,
+  mensOnly: $<HTMLInputElement>("mensOnly").checked,
+  sportPage: $<HTMLInputElement>("sportPage").checked,
+});
+
+function showChildErrors(list: string[]) {
+  childErrorsBox.replaceChildren(...list.map((e) => Object.assign(document.createElement("p"), { textContent: e })));
+  childErrorsBox.hidden = list.length === 0;
+}
+
+childForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  start.disabled = true;
+  start.textContent = "Starting…";
+  showChildErrors([]);
+  try {
+    const result = await window.eek.save({ ...formValues(), child: childValues() });
+    if (!result.ok) showChildErrors(result.errors);
+    else if (result.next === "reader") {
+      childStep.hidden = true;
+      void showReaderStep();
+    }
+  } catch (err) {
+    showChildErrors([(err as Error).message]);
+  } finally {
+    start.disabled = false;
+    start.textContent = "Start Early Edition Kids";
+  }
+});
+
+// ---- first run: step 3, a Kindle or iPad ----
 
 const readerStep = $("readerStep");
 const readerStatus = $("readerStatus");

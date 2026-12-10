@@ -4,6 +4,7 @@ import { contextBridge, ipcRenderer } from "electron";
 
 contextBridge.exposeInMainWorld("eek", {
   get: () => ipcRenderer.invoke("settings:get"),
+  check: (form: unknown) => ipcRenderer.invoke("settings:check", form),
   save: (form: unknown) => ipcRenderer.invoke("settings:save", form),
   editConfig: () => ipcRenderer.invoke("settings:editConfig"),
   readerInfo: () => ipcRenderer.invoke("reader:info"),

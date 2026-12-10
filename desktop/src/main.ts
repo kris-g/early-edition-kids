@@ -4,7 +4,7 @@
  * See desktop/README.md.
  */
 
-import { copyFileSync, existsSync, mkdirSync, readFileSync, unwatchFile, watchFile, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readFileSync, statSync, unwatchFile, watchFile, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import {
@@ -28,6 +28,7 @@ import { ServerProcess, type ServerState } from "./serverProcess.js";
 import { isPractice, serverEnv, type AppPaths } from "./serverEnv.js";
 import { applyForm, parseStored, viewOf, type Sealer, type SettingsForm, type StoredSettings } from "./settings.js";
 import QRCode from "qrcode";
+import { applyChild, childErrors, type ChildForm } from "./childSetup.js";
 import { parseSeen, readerAddressOf } from "./readerStep.js";
 import { newerRelease, type Release } from "./updates.js";
 
@@ -230,10 +231,30 @@ ipcMain.handle("settings:get", () => ({
   configFile: paths.configFile,
 }));
 
-ipcMain.handle("settings:save", async (_event, form: SettingsForm & { openAtLogin?: boolean }) => {
+type SaveForm = SettingsForm & { openAtLogin?: boolean; child?: ChildForm };
+
+/** The welcome window's first page, checked before it moves on to the child's. Saves nothing. */
+ipcMain.handle("settings:check", (_event, form: SaveForm) => {
+  const result = applyForm(settings, form, sealer);
+  return result.ok ? { ok: true } : result;
+});
+
+ipcMain.handle("settings:save", async (_event, form: SaveForm) => {
   const firstTime = !settings.setupDone;
   const result = applyForm(settings, form, sealer);
   if (!result.ok) return result;
+  // The first time, the child's page goes into config.yaml before the first paper is made.
+  if (firstTime && form.child) {
+    const errors = childErrors(form.child);
+    if (errors.length) return { ok: false, errors };
+    try {
+      writeFileSync(paths.configFile, applyChild(readFileSync(paths.configFile, "utf8"), form.child));
+      ownConfigWrite = statSync(paths.configFile).mtimeMs;
+    } catch (err) {
+      log.line(`could not write the child's settings to config.yaml: ${(err as Error).message}`);
+      return { ok: false, errors: ["Couldn't save your child's settings. Show logs, in the menu bar menu, says why."] };
+    }
+  }
   settings = result.settings;
   saveSettings(settings);
   if (canOpenAtLogin() && typeof form.openAtLogin === "boolean") app.setLoginItemSettings({ openAtLogin: form.openAtLogin, args: ["--hidden"] });
@@ -384,9 +405,12 @@ function updateMenu() {
 
 // ---- config.yaml: a saved change restarts the server so it takes effect ----
 
+/** The welcome window's own write to config.yaml, which restarts the server itself: not one to restart for again. */
+let ownConfigWrite = 0;
+
 function watchConfig() {
   watchFile(paths.configFile, { interval: 2000 }, (now, before) => {
-    if (now.mtimeMs !== before.mtimeMs && settings.setupDone) {
+    if (now.mtimeMs !== before.mtimeMs && now.mtimeMs !== ownConfigWrite && settings.setupDone) {
       log.line("config.yaml changed; restarting the server");
       void restartServer();
     }

@@ -27,9 +27,9 @@
 
 <main id="welcome">
   <header>
-    <p class="eyebrow" id="stepOne" hidden>Step 1 of 2</p>
+    <p class="eyebrow" id="stepOne" hidden>Step 1 of 3</p>
     <h1 id="heading">Welcome to Early Edition Kids</h1>
-    <p class="lede" id="lede">A daily paper for your child's Kindle, made on this computer every morning. Choose the AI and the time, then set up the Kindle or iPad.</p>
+    <p class="lede" id="lede">A daily paper for your child's Kindle, made on this computer every morning. First the AI and the time, then a little about your child, then their Kindle or iPad.</p>
   </header>
 
   <form id="form" novalidate>
@@ -105,19 +105,76 @@
       </div>
       <p class="help">Change these only if another program already uses 8080 or 8081. The Kindle's server address changes with the Kindle port.</p>
       <p><button type="button" class="secondary" id="editConfig">Edit the paper's settings file…</button></p>
-      <p class="help">Your child's age, topics, favourite team and players, and the news feeds, in <code id="configFile">config.yaml</code>. It starts as an example for an 8-year-old football fan in the UK. Saving the file restarts the paper's server.</p>
+      <p class="help">Your child's age, topics, favourite team and players, and the news feeds, in <code id="configFile">config.yaml</code>. Saving the file restarts the paper's server.</p>
     </details>
 
     <div class="actions">
       <div class="errors" id="errors" role="alert" hidden></div>
-      <button type="submit" id="save">Start Early Edition Kids</button>
+      <button type="submit" id="save">Next</button>
+    </div>
+  </form>
+</main>
+
+<main id="childStep" hidden>
+  <header>
+    <p class="eyebrow">Step 2 of 3</p>
+    <h1>About your child</h1>
+    <p class="lede">So the paper is written at the right level, about things they like. You can change all of this later.</p>
+  </header>
+
+  <form id="childForm" novalidate>
+    <section>
+      <div class="pair">
+        <div>
+          <label for="childAge">Their age</label>
+          <select id="childAge"></select>
+        </div>
+        <div>
+          <label for="paperTitle">The paper's name</label>
+          <input id="paperTitle" type="text" maxlength="40" placeholder="Early Edition" spellcheck="false">
+        </div>
+      </div>
+      <p class="help">The AI writes for this reading age and checks every story suits it. The name goes on the masthead each morning. Nothing on this page that could identify your child is sent to the AI.</p>
+    </section>
+
+    <section>
+      <h2>What they like</h2>
+      <fieldset class="likes">
+        <legend>Tick everything they'd enjoy reading about. Everyday news from BBC Newsround comes as well.</legend>
+        <div class="chips" id="likes"></div>
+      </fieldset>
+    </section>
+
+    <section id="footballPanel">
+      <h2>Football</h2>
+      <div class="pair">
+        <div>
+          <label for="team">Their team</label>
+          <select id="team"><option value="">No particular team</option></select>
+        </div>
+        <div>
+          <label for="nation">Their country</label>
+          <select id="nation"><option value="">None</option></select>
+        </div>
+      </div>
+      <p class="help">The paper aims for a story about their team most days, and its news comes from BBC Sport.</p>
+      <label class="check"><input id="sportPage" type="checkbox" checked> The Sport page: the league table, results and next fixtures, which opens once they've read half the paper</label>
+      <label class="check"><input id="mensOnly" type="checkbox"> Only men's football</label>
+    </section>
+
+    <div class="actions">
+      <div class="errors" id="childErrors" role="alert" hidden></div>
+      <div class="buttons">
+        <button type="button" class="secondary" id="childBack">Back</button>
+        <button type="submit" id="start">Start Early Edition Kids</button>
+      </div>
     </div>
   </form>
 </main>
 
 <main id="readerStep" hidden>
   <header>
-    <p class="eyebrow">Step 2 of 2</p>
+    <p class="eyebrow">Step 3 of 3</p>
     <h1>Set up a Kindle or iPad</h1>
     <p class="lede">Today's paper is ready. Put it on your child's reader now, or skip this and do it later from the dashboard's Devices page.</p>
   </header>
