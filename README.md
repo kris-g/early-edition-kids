@@ -36,9 +36,13 @@ The app isn't code-signed yet, so the first time you open it your computer warns
 - **Windows:** when SmartScreen says "Windows protected your PC", click **More info**, then **Run anyway**.
 - **Linux:** make the file executable (`chmod +x`), then run it.
 
-The welcome window asks for your AI key and the time to make the paper each morning. Leave the key empty to try it with practice stories. Click **Start Early Edition Kids**, and **Allow** if your computer asks whether the app may accept incoming network connections: that is how the Kindle reaches it. The dashboard opens and today's paper is made straight away.
+The welcome window asks which AI service to use, Anthropic or OpenRouter, for a key from it, and for the time to make the paper each morning. Its **Get a key** button opens the page where you make one. Leave the key empty to try it with practice stories. Click **Start Early Edition Kids**, and **Allow** if your computer asks whether the app may accept incoming network connections: that is how the Kindle reaches it. The dashboard opens and today's paper is made straight away.
 
 The app lives in the menu bar (Mac) or the system tray (Windows, Linux). Its menu opens the dashboard and the settings, and shows the Kindle's address.
+
+| The welcome window | The app's menu | The dashboard |
+|:---:|:---:|:---:|
+| <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/desktop/welcome-dark.png"><img src="docs/images/desktop/welcome-light.png" width="210" alt="The welcome window: pick Anthropic or OpenRouter, paste a key or leave it empty for practice stories"></picture> | <img src="docs/images/desktop/menu.png" width="230" alt="The menu bar menu: open the dashboard, the Kindle's address, make today's paper now, settings"> | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/desktop/dashboard-dark.png"><img src="docs/images/desktop/dashboard-light.png" width="360" alt="The dashboard's Today page with the reading streak, stories per day and the AI cost"></picture> |
 
 ### 2. Set up the Kindle
 
