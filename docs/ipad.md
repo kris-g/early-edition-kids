@@ -14,9 +14,9 @@ The screenshots are from the iPad simulator, showing the sample paper made by [`
 
 ## 1. Find the reader's address
 
-On the dashboard, open **Devices** (on a phone, it's under **More**) and find **Read on a tablet**. (The picture shows its old name, Read on an iPad.)
+On the dashboard, open **Devices** (on a phone, it's under **More**) and find **Read on a tablet**.
 
-<img src="images/ipad/dashboard-card.jpg" alt="The Read on a tablet card on the dashboard's Devices page, with a QR code, the reader's address and three steps">
+<img src="images/ipad/dashboard-card.jpg" alt="The Read on a tablet card on the dashboard's Devices page, with a QR code, the reader's address and two steps">
 
 1. **QR code.** Point the tablet's camera at it and tap the link that appears. It opens the reader in the browser.
 2. **Reader address.** Or type this into the tablet's browser yourself. **Copy** puts it on the clipboard, to send it to the tablet another way.
