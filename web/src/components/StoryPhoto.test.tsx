@@ -14,7 +14,7 @@ describe('StoryPhoto', () => {
     expect(link).toHaveAttribute('href', '/api/dashboard/stories/41/image')
     expect(link).toHaveAttribute('target', '_blank')
     expect(link).toContainElement(img)
-    expect(screen.getByText(/The iPad shows it in colour; the Kindle shows a grey copy under the headline\./)).toBeInTheDocument()
+    expect(screen.getByText(/A tablet shows it in colour; the Kindle shows a grey copy under the headline\./)).toBeInTheDocument()
     expect(screen.queryByText(/no pictures/)).not.toBeInTheDocument()
   })
 

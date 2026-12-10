@@ -96,3 +96,19 @@ describe('Share', () => {
     expect(screen.queryByRole('button', { name: 'Save image' })).not.toBeInTheDocument()
   })
 })
+
+describe('Share: the name on the cards', () => {
+  it("starts with the child's name from the server, and keeps a name typed here, even a blank one", async () => {
+    fetchMock.mockImplementation(async () => jsonResponse(shareView({ name: 'Sam' })))
+    const first = page()
+    const box = await screen.findByLabelText('Name on the cards')
+    await screen.findByRole('heading', { name: 'Streak' })
+    expect(box).toHaveValue('Sam')
+    await userEvent.clear(box)
+    expect(box).toHaveValue('')
+    first.unmount()
+    page()
+    await screen.findByRole('heading', { name: 'Streak' })
+    expect(screen.getByLabelText('Name on the cards')).toHaveValue('')
+  })
+})

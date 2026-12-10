@@ -1,15 +1,6 @@
 # Early Edition Kids
 
-> [!IMPORTANT]
-> ## 🤖 This is an AI-assisted project
->
-> **Most of the code, docs and diagrams in this repo were written by AI.** The design came out of a chat with Claude on claude.ai, and the server, KOReader plugin, parent dashboard, tests and docs were then built with Claude Code (Anthropic's coding agent). A person directed the work, made the decisions, and tested it on a real Kindle and a home k3s cluster.
->
-> It runs every morning for one family. Read the code before you rely on it, and treat it as a starting point rather than a finished product.
->
-> The daily stories themselves are also written by an AI model, and checked by a second AI call before they reach the Kindle. See [the model comparison](docs/model-comparison.md) for how well that works.
-
-Early Edition Kids is a daily news brief for a child's jailbroken Kindle: a small server picks about six stories each morning from kids' and UK news feeds, rewrites them at an 8 year old's reading level with an LLM, and checks them for safety. A KOReader plugin downloads the issue when the Kindle is woken, shows a headline list, and reports what was read so a parent can see it and tomorrow's selection can follow it.
+A daily newspaper for your child's Kindle. Each morning it picks about six stories from kids' and UK news, rewrites them for an 8-year-old with AI, checks them for safety, and puts them on the Kindle. A dashboard shows you what was read, and tomorrow's paper follows what they liked.
 
 See it in action on [the project's website](https://kris-g.github.io/early-edition-kids/), with a short film of the paper on an iPad.
 
@@ -17,96 +8,74 @@ See it in action on [the project's website](https://kris-g.github.io/early-editi
 |:---:|:---:|:---:|:---:|
 | <img src="docs/images/kindle/front-page.png" width="200" alt="Kindle front page"> | <img src="docs/images/kindle/todays-paper.png" width="200" alt="Today's paper"> | <img src="docs/images/kindle/story-finished.png" width="200" alt="End of a story"> | <img src="docs/images/kindle/back-issues.png" width="200" alt="Back issues"> |
 
-![The parent dashboard's overview page, annotated](docs/images/dashboard/overview.png)
-
-More in the docs: [the Kindle screens](docs/kindle.md), [reading on an iPad](docs/ipad.md), [the parent dashboard](docs/dashboard.md), [architecture diagrams](docs/architecture.md) and [the model comparison](docs/model-comparison.md).
-
-## How it fits together
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/architecture/system-dark.svg">
-  <img src="docs/images/architecture/system-light.svg" alt="How Early Edition Kids fits together: feeds and AI models into the server on a home machine, out to a Kindle or an iPad and the parent's phone">
-</picture>
-
-## Layout
-
-| Path | What it is |
-|---|---|
-| `server/` | Node.js + TypeScript (Express) server: feeds, selection, rewriting, checking, SQLite, the Kindle API and the dashboard API. `server/Dockerfile` builds the image from the repo root and includes the built `web/` and `reader/` apps. |
-| `web/` | The parent dashboard: a React PWA served by the server at `/dashboard/`. |
-| `reader/` | The child's iPad reader: a home-screen web app served on the Kindle port at `/read/`. |
-| `plugin/` | `earlyeditionkids.koplugin`, the KOReader plugin for the Kindle. |
-| `deploy/` | Example Kubernetes manifests (`deploy/k8s/`) and a local multi-arch build script. |
-| `site/` | The [promo site](https://kris-g.github.io/early-edition-kids/): plain HTML, published to GitHub Pages by `.github/workflows/site.yml`. |
-| `.github/workflows/image.yml` | Builds the multi-arch image and publishes it to `ghcr.io/kris-g/early-edition-kids`. |
-| `.gitlab-ci.yml` | The same build for the author's private GitLab mirror. |
-| `docs/` | Tours with screenshots, architecture diagrams and the model comparison. Start at [`docs/README.md`](docs/README.md). |
-| [`docs/DESIGN.md`](docs/DESIGN.md) | The spec. |
-| [`docs/CONTRACT.md`](docs/CONTRACT.md) | The exact interfaces shared by server, plugin and deploy. |
-| `reports/` | Raw results of the model comparison runs. |
+> [!IMPORTANT]
+> **This is an AI-assisted project.** Most of the code and docs were written by Claude, directed and tested by a person on a real Kindle. The stories are written by an AI model and checked by a second one ([how well that works](docs/model-comparison.md)). It runs every morning for one family: treat it as a starting point, and read the code before you rely on it.
 
 ## Getting started
 
 You need:
 
-- **A computer that stays on,** with Docker: a home server, a NAS or a Raspberry Pi 4 or 5. The image runs on amd64 and arm64.
-- **An LLM key:** an [Anthropic API key](https://console.anthropic.com/), an [OpenRouter](https://openrouter.ai/) key, or both. With Claude Opus writing and checking, a paper costs about $0.35, so about $10 a month. Cheaper models can be chosen on the dashboard.
-- **A jailbroken Kindle running [KOReader](https://koreader.rocks/),** on the same network as the server.
+- **A Kindle with [KOReader](https://koreader.rocks/),** which means a jailbroken Kindle, on your home Wi-Fi.
+- **A Mac, Windows or Linux computer** on the same Wi-Fi, that is on in the morning.
+- **An AI key, once you want real stories:** an [Anthropic API key](https://platform.claude.com/settings/keys) or an [OpenRouter key](https://openrouter.ai/settings/keys). The app's settings window has a Get a key button for each. A paper costs about $0.35 with Claude Opus, so about $10 a month, and cheaper models can be chosen on the dashboard. You can try it without one.
 
-### 1. Run the server
+### 1. Install the app
 
-```bash
-docker run -d --name early-edition-kids --restart unless-stopped \
-  -p 8080:8080 -p 8081:8081 \
-  -v early-edition-kids:/data \
-  -e LLM_API_KEY=sk-ant-... \
-  -e GENERATE_AT=05:30 \
-  -e DASHBOARD_PASSWORD=choose-a-long-password \
-  ghcr.io/kris-g/early-edition-kids:latest
-```
+Download the app for your computer from the [latest release](https://github.com/kris-g/early-edition-kids/releases/latest):
 
-- **`GENERATE_AT`** makes the paper every morning at that time, London time. If the server starts later in the day and there's no paper yet, it makes one straight away.
-- **Port 8080** is for the Kindle and the iPad reader, so it's open to your network.
-- **Port 8081** is the parent dashboard, at <http://localhost:8081/dashboard/> or the same port on the computer's address from your phone. **`DASHBOARD_PASSWORD`** makes it ask for that password and keeps you signed in for 30 days (add `-e DASHBOARD_USER=...` to ask for a user name too). It is plain HTTP, so keep it on your home network, or put an HTTPS proxy in front to use it from outside. Without `DASHBOARD_PASSWORD` the dashboard has no login at all: then use `-p 127.0.0.1:8081:8081` so it only opens on the computer itself, or put it behind a proxy that asks for a login, such as Authelia or Tailscale.
-- **Data** (issues, reading history, settings) lives in the `early-edition-kids` Docker volume.
-- **OpenRouter:** use `-e OPENROUTER_API_KEY=...` instead of, or as well as, `LLM_API_KEY`.
-- **To try it with no key at all,** use `-e LLM_BASE_URL=stub` instead of `LLM_API_KEY`. The stories are placeholder text under the real headlines.
+| Computer | File |
+|---|---|
+| Mac with Apple silicon (M1 or later) | `Early-Edition-Kids-<version>-mac-arm64.dmg` |
+| Mac with an Intel processor | `Early-Edition-Kids-<version>-mac-x64.dmg` |
+| Windows | `Early-Edition-Kids-<version>-win-x64.exe` |
+| Linux | the `.AppImage` for your processor (x86_64 or arm64) |
 
-`docker logs early-edition-kids` should then show a line like `schedule: issue for 2026-11-16: created`.
+The app isn't code-signed yet, so the first time you open it your computer warns you:
 
-**Make it your child's paper.** The built-in settings are an example, for an 8-year-old football fan in the UK. Copy [`server/config.example.yaml`](server/config.example.yaml), change the age, topics, favourite team and players, and feeds, then run the command again with `-v "$PWD/config.yaml:/config/config.yaml:ro"` added. Everything runs on London time and the feeds are British, so it suits a UK reader best. [Settings](docs/settings.md) explains each setting in the file.
+- **Mac:** drag it to Applications and open it. When macOS says it can't be opened, go to **System Settings → Privacy & Security** and click **Open Anyway**.
+- **Windows:** when SmartScreen says "Windows protected your PC", click **More info**, then **Run anyway**.
+- **Linux:** make the file executable (`chmod +x`), then run it.
 
-**More than one child?** Add a `profiles:` list to the config (there is a commented-out example at the end of `config.example.yaml`). Each child gets their own paper, reading history and dashboard; anything not set in a profile comes from the rest of the file. List the child who already uses it first: they keep the existing paper and Kindle address. Each other child's Kindle uses the same address with `/p/<id>` added, such as `http://192.168.1.50:8080/p/younger`, and the dashboard gets a switcher at the top. [Settings](docs/settings.md#more-than-one-child) has the details, including what each child's paper costs.
+The welcome window asks which AI service to use, Anthropic or OpenRouter, for a key from it, and for the time to make the paper each morning. Then it asks your child's first name (optional, never sent to the AI), age, what they like reading about and which football team they support, if any. Its **Get a key** button opens the page where you make one. Leave the key empty to try it with practice stories. Click **Start Early Edition Kids**: today's paper is made straight away. The next step shows the Kindle's address, or a QR code for an iPad, and says **Connected** once your child's reader has fetched the paper. **Allow** it if your computer asks whether the app may accept incoming network connections: that is how the Kindle reaches it. You can skip this step and come back to it from the dashboard's **Devices** page.
 
-### 2. Install the plugin on the Kindle
+The app lives in the menu bar (Mac) or the system tray (Windows, Linux). Its menu opens the dashboard and the settings, and shows the Kindle's address.
 
-1. Download `earlyeditionkids.koplugin-<version>.zip` from the [latest release](https://github.com/kris-g/early-edition-kids/releases/latest) and unzip it.
-2. Copy the `earlyeditionkids.koplugin` folder to `koreader/plugins/` on the Kindle over USB, then restart KOReader.
-3. Open **Tools → Early Edition settings → Server address** and type the server's address on your network, such as `http://192.168.1.50:8080`. **Save and check** fetches today's paper straight away. Once the dashboard is running, its **Devices** page has these steps under **Set up a Kindle**, with the address ready to copy.
+| The welcome window | The app's menu | The dashboard |
+|:---:|:---:|:---:|
+| <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/desktop/welcome-dark.png"><img src="docs/images/desktop/welcome-light.png" width="210" alt="The welcome window: pick Anthropic or OpenRouter, paste a key or leave it empty for practice stories"></picture> | <img src="docs/images/desktop/menu.png" width="230" alt="The menu bar menu: open the dashboard, the Kindle's address, make today's paper now, settings"> | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/desktop/dashboard-dark.png"><img src="docs/images/desktop/dashboard-light.png" width="360" alt="The dashboard's Today page with the reading streak, stories per day and the AI cost"></picture> |
 
-[`plugin/README.md`](plugin/README.md) has the recommended KOReader settings and how it works with Simple UI.
+### 2. Set up the Kindle
 
-### 3. Open the dashboard
+The welcome window's second step walks you through this, and the dashboard's **Devices** page has the same steps.
 
-Open the dashboard to see what was read, hide or add stories, pick topics, and choose which AI model writes the paper. [The dashboard tour](docs/dashboard.md) shows each page.
+1. Download `earlyeditionkids.koplugin-<version>.zip` from the same release and unzip it.
+2. Connect the Kindle by USB, copy the `earlyeditionkids.koplugin` folder to `koreader/plugins/`, and restart KOReader.
+3. Open **Tools → Early Edition settings → Server address** and type the **Kindle address** from the app's menu, such as `http://192.168.1.50:8080`. **Save and check** fetches today's paper.
 
-### 4. Reading on an iPad (optional)
+Leave the Kindle in KOReader overnight: plugins only run while KOReader is open. The Kindle can't wake itself, so it fetches the paper a few seconds after it's picked up in the morning. [`plugin/README.md`](plugin/README.md) has the recommended KOReader settings.
 
-The same paper, with the stories' photos and colour, can be read on an iPad as a home-screen app. Open the dashboard's **Devices** page (on a phone, it's under **More**): **Read on an iPad** has the reader's address and a QR code. Scan the code with the iPad's camera (or open the address in Safari on the iPad), tap **Share**, then **Add to Home Screen**. The iPad has to be on the home Wi-Fi, like the Kindle. If the address on that card doesn't open, set `-e KINDLE_BASE_URL=http://192.168.1.50:8080` (the address the Kindle uses) and restart the server. A child can read on both: the dashboard counts the reading from each. [Reading on an iPad](docs/ipad.md) walks through it with screenshots.
+### 3. Make it your child's paper
 
-### Running it on Kubernetes instead
+- **The dashboard** shows what was read, and lets you hide or add stories, pick topics and choose the AI model. [The dashboard tour](docs/dashboard.md) shows each page.
+- **Age, interests and news sources** are in a settings file, which starts as an example for an 8-year-old football fan in the UK. Choose **Edit the paper's settings file…** from the app's menu. [Settings](docs/settings.md) explains each setting, including papers for [more than one child](docs/settings.md#more-than-one-child).
+- **A tablet**, an iPad or an Android one, can read the same paper, with photos and colour: the dashboard's **Devices** page has a QR code. See [Reading on a tablet](docs/ipad.md).
 
-If you already run a Kubernetes cluster, [`deploy/README.md`](deploy/README.md) has example manifests: a Deployment, a CronJob for the morning run, an HTTPS ingress for the dashboard behind Authelia, and nightly backups. It's more work than Docker, and it's how the author runs it, on k3s.
+Everything runs on London time and the feeds are British, so it suits a UK reader best.
 
-### Working on the code
+## Other ways to run it
 
-[`server/README.md`](server/README.md) runs the server from source, [`web/README.md`](web/README.md) the dashboard with a mock API, [`reader/README.md`](reader/README.md) the iPad reader, and [`plugin/README.md`](plugin/README.md) covers the plugin's tests and the KOReader emulator.
+- **[Docker](docs/docker.md),** on a home server, NAS or Raspberry Pi, so the paper doesn't depend on your desktop being on.
+- **[Kubernetes](deploy/README.md),** if you already run a cluster.
+- **[From source](CONTRIBUTING.md),** to work on the code.
 
-## Important: leave the Kindle in KOReader overnight
+## How it fits together
 
-KOReader only runs plugins while it is in the foreground. If the Kindle is left in the stock Kindle interface, or KOReader is closed, Early Edition Kids cannot fetch anything.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/architecture/system-dark.svg">
+  <img src="docs/images/architecture/system-light.svg" alt="How Early Edition Kids fits together: feeds and AI models into the server on a home machine, out to a Kindle or a tablet and the parent's phone">
+</picture>
 
-The Kindle also cannot wake itself to download. The server makes the paper early (05:30 in the example), but the Kindle fetches it only when it is woken in the morning, after Wi-Fi reconnects, so the headlines appear a few seconds after it is picked up, not before.
+More in [the docs](docs/README.md): [the Kindle screens](docs/kindle.md), [the parent dashboard](docs/dashboard.md), [architecture](docs/architecture.md) and [the model comparison](docs/model-comparison.md).
 
 ## Licence
 

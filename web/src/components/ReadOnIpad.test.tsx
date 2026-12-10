@@ -23,12 +23,13 @@ const card = (s: ProfilesState) =>
     </ProfilesContext.Provider>,
   )
 
-describe('Read on an iPad', () => {
+describe('Read on a tablet', () => {
   it('gives one child the plain reader address, a QR code and the steps', async () => {
     const { container } = card(state({}))
     expect(screen.getByText('http://192.168.1.50:8080/read/')).toBeInTheDocument()
     expect(screen.queryByText('http://192.168.1.50:8080')).toBeNull() // the Kindle has its own card
     expect(screen.getByText(/Add to Home Screen/)).toBeInTheDocument()
+    expect(screen.getByText(/On Android, in Chrome: tap the three-dot menu, then Add to home screen/)).toBeInTheDocument()
     expect(screen.getByText(/home Wi-Fi/)).toBeInTheDocument()
     expect(screen.queryByText(/KINDLE_BASE_URL/)).toBeNull()
     await waitFor(() => expect(container.querySelector('svg')).not.toBeNull())

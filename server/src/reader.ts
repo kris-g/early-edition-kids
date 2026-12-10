@@ -9,6 +9,7 @@ import { existsSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import express, { Router, type Request, type Response } from "express";
 import type { Context } from "./pipeline.js";
+import { readerName } from "./readername.js";
 
 /** Newsprint white: the reader's ground, status bar and splash colour. */
 export const READER_THEME = "#fafaf7";
@@ -38,6 +39,8 @@ export function readerSettings(ctx: Context) {
     profile: ctx.profileId,
     profile_root: ctx.profileRoot,
     title: ctx.config.title,
+    // The child's first name for the masthead's line, or null (CONTRACT.md "Reader name").
+    name: readerName(ctx.db),
     mode: ctx.config.readerMode,
     age: ctx.config.childAge,
   };
@@ -82,7 +85,7 @@ export function readerRouter(ctx: Context, readerDir: string): Router {
   };
 
   const notBuilt = (res: Response) =>
-    res.status(503).type("text/plain").send("iPad reader not built (run npm run build in reader/, or set EARLY_EDITION_KIDS_READER_DIR)");
+    res.status(503).type("text/plain").send("The tablet reader isn't built (run npm run build in reader/, or set EARLY_EDITION_KIDS_READER_DIR)");
 
   const sendIndex = (_req: Request, res: Response) => {
     const html = indexHtml();

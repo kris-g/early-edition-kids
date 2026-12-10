@@ -1,6 +1,7 @@
 # Tests the KOReader plugin and, for a version tag (v1.2.3), attaches
 # earlyeditionkids.koplugin-1.2.3.zip to a GitHub Release. The same tag also
-# publishes the matching server image (image.yml).
+# publishes the matching server image (image.yml) and adds the desktop app's
+# installers to this release (desktop.yml).
 name: Plugin
 
 on:
@@ -46,7 +47,9 @@ jobs:
           tag="${GITHUB_REF_NAME}"
           notes="**Install the plugin:** download \`$(basename "${{ steps.zip.outputs.path }}")\`, unzip it, and copy the \`earlyeditionkids.koplugin\` folder to \`koreader/plugins/\` on the Kindle (over USB). Restart KOReader, then set the address in **Tools → Early Edition settings → Server address**. Updating keeps your settings.
 
-          **Server:** \`docker pull ghcr.io/${GITHUB_REPOSITORY_OWNER}/early-edition-kids:${tag#v}\` (or \`:latest\`). See the README's getting started."
+          **The app that makes the paper:** \`Early-Edition-Kids-…-mac-arm64.dmg\` (Apple silicon Mac), \`…-mac-x64.dmg\` (Intel Mac), \`…-win-x64.exe\` (Windows) or \`…-linux-*.AppImage\` (Linux), added below a few minutes after this release appears. They are not code-signed yet: the README's getting started says how to open them.
+
+          **Or with Docker:** \`docker pull ghcr.io/${GITHUB_REPOSITORY_OWNER}/early-edition-kids:${tag#v}\` (or \`:latest\`). See [docs/docker.md](https://github.com/${GITHUB_REPOSITORY}/blob/master/docs/docker.md)."
           if gh release view "$tag" >/dev/null 2>&1; then
             gh release upload "$tag" "${{ steps.zip.outputs.path }}" --clobber
           else

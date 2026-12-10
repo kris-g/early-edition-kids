@@ -58,7 +58,7 @@ spec:
               value: /config/config.yaml
             - name: TZ
               value: Europe/London
-            # The Kindle port as the family's devices reach it, for the dashboard's "Read on an iPad"
+            # The Kindle port as the family's devices reach it, for the dashboard's "Read on a tablet"
             # card (the reader's address and QR code). Behind the dashboard's Ingress the server can't
             # work it out, so set it to the LoadBalancer's LAN address:
             # - name: KINDLE_BASE_URL

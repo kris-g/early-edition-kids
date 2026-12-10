@@ -46,6 +46,8 @@ export interface Settings {
   /** KINDLE_BASE_URL: the Kindle port as reached on the home network (for the dashboard's iPad card); empty means derive it. */
   kindleBaseUrl: string;
   host: string;
+  /** DASHBOARD_HOST: where the dashboard port listens; HOST when unset. The desktop app keeps it on 127.0.0.1 while the Kindle port is open to the network. */
+  dashboardHost: string;
   port: number;
   dashboardPort: number;
   /** GENERATE_AT: "HH:MM" London time for the built-in daily run; empty means none (a CronJob calls /admin/generate). */
@@ -75,6 +77,7 @@ export function settingsFromEnv(env: NodeJS.ProcessEnv = process.env): Settings 
     readerDir: env.EARLY_EDITION_KIDS_READER_DIR || DEFAULT_READER_DIR,
     kindleBaseUrl: normaliseBaseUrl(env.KINDLE_BASE_URL),
     host: env.HOST || "127.0.0.1",
+    dashboardHost: env.DASHBOARD_HOST || env.HOST || "127.0.0.1",
     port: Number(env.PORT || 8080),
     dashboardPort: Number(env.DASHBOARD_PORT || 8081),
     generateAt: (env.GENERATE_AT || "").trim(),

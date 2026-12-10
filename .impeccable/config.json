@@ -1,0 +1,26 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "desktop/assets/waiting.html"
+        ],
+        "createdAt": "2026-12-09T23:57:06.692Z",
+        "reason": "Claude: uses the dashboard's existing --bg token (#f4f2ec, web/src/index.css, from the approved mockups) so the app's loading page matches the dashboard it hands over to"
+      },
+      {
+        "rule": "pulsing-dot",
+        "value": "*",
+        "files": [
+          "desktop/renderer/settings.html"
+        ],
+        "createdAt": "2026-12-10T21:11:53.722Z",
+        "reason": "The reader step's dot pulses only while the app polls every 2 s for a Kindle or iPad, and stops when one connects"
+      }
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Early Edition Kids</title>
+<style>
+  /* The dashboard's own tokens (web/src/index.css), so the window does not flash another colour. */
+  :root { color-scheme: light dark; --bg: #f4f2ec; --ink: #171717; --muted: #5f5e5a; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #111312; --ink: #f2f0ea; --muted: #a9a8a2; } }
+  body { font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--bg);
+         display: grid; place-items: center; height: 100vh; margin: 0; text-align: center; }
+  h1 { font-family: Georgia, "Times New Roman", serif; font-weight: 700; font-size: 28px; margin: 0 0 8px; }
+  p { margin: 0; color: var(--muted); }
+</style>
+</head>
+<body>
+<div>
+  <h1>Starting the paper…</h1>
+  <p>The dashboard opens as soon as the server is ready.</p>
+</div>
+<script>
+  const url = new URLSearchParams(location.search).get("url");
+  if (url) setTimeout(() => { location.href = url; }, 2000);
+</script>
+</body>
+</html>

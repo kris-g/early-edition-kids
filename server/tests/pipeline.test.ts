@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { issuesDir } from "../src/config.js";
 import { LLMUnavailable, StubLLM, type ChatMessage, type ChatOptions } from "../src/llm.js";
 import { fallbackCandidates, generate, minStories, type Context } from "../src/pipeline.js";
+import { setReaderName } from "../src/readername.js";
 import { addDays } from "../src/timeutil.js";
 import { parseChecks } from "../src/validate.js";
 import { NOW, TODAY, WithFigures, fixturePageFetcher, makeCtx, pagesWithFigures } from "./helpers.js";
@@ -202,9 +203,11 @@ describe("pipeline", () => {
     ctx.db.run(
       "INSERT INTO events (device_id, client_event_id, type, ts, received_at, payload_json) VALUES ('device-secret-123', 'e1', 'list_shown', 0, 'x', '{}')",
     );
+    setReaderName(ctx.db, { name: "Zebedee" });
     await generate(ctx, TODAY, NOW);
     const text = JSON.stringify(rec.messages);
     expect(text).not.toContain("device-secret-123");
+    expect(text).not.toContain("Zebedee");
     expect(text).toContain("8 year old");
     expect(text).toContain("Football");
     expect(text).toContain("Harry Kane");

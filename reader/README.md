@@ -1,6 +1,6 @@
 # Early Edition Kids: iPad reader
 
-The child's reader on an iPad: the Kindle's paper with the stories' photos and colour, opened from a home-screen icon. Plain TypeScript and Vite, no framework. The look and behaviour follow the approved mock-up in [`docs/mockups/ipad-reader/`](../docs/mockups/ipad-reader/); [CONTRACT.md, "iPad reader"](../docs/CONTRACT.md#ipad-reader-added-16-november-2026) has the rules it keeps.
+The child's reader on a tablet, an iPad in Safari or an Android tablet in Chrome (the name is historical; parents see "tablet"): the Kindle's paper with the stories' photos and colour, opened from a home-screen icon. Plain TypeScript and Vite, no framework. The look and behaviour follow the approved mock-up in [`docs/mockups/ipad-reader/`](../docs/mockups/ipad-reader/); [CONTRACT.md, "iPad reader"](../docs/CONTRACT.md#ipad-reader-added-16-november-2026) has the rules it keeps.
 
 The server serves the built files on the Kindle port at `/read/` for the root profile and `/p/<id>/read/` for every profile. Everything is relative, so one build works under every mount.
 

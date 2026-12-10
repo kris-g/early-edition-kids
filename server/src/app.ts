@@ -47,7 +47,8 @@ import { CONTENT_TYPES, type ImageFetcher } from "./images.js";
 import { ensureKindlePhoto, kindleImageField } from "./kindlephoto.js";
 import { readerRouter, readerSettings } from "./reader.js";
 import { generateAll, resolveProfileLayout, type Profile } from "./profiles.js";
-import { markKindleSeen } from "./kindleseen.js";
+import { kindleSeenAt, markKindleSeen } from "./kindleseen.js";
+import { ReaderNameError, readerName, setReaderName } from "./readername.js";
 import { beforeReset, readingSince } from "./readingreset.js";
 import { parseWordToKnow, renderStory } from "./render.js";
 import { isIsoDate, londonDate } from "./timeutil.js";
@@ -317,6 +318,29 @@ function kindleRoutes(app: express.Express, profiles: AppProfile[], settings: Se
     res.status(status).json(body);
   });
 
+  // When a Kindle or iPad last fetched a paper, from any profile: the desktop app's welcome window
+  // watches this to say "Connected" once the first one does.
+  app.get("/admin/seen", (req, res) => {
+    requireAdmin(req, settings);
+    const times = profiles.map((p) => kindleSeenAt(p.ctx.db)).filter((t): t is string => t !== null).sort();
+    res.set("Cache-Control", "no-store").json({ seen_at: times.at(-1) ?? null });
+  });
+
+  // The first child's name, from the desktop app's welcome window (CONTRACT.md "Reader name").
+  // The dashboard's Devices page sets it too, for any child.
+  app.put("/admin/reader-name", express.json(), (req, res) => {
+    requireAdmin(req, settings);
+    const only = typeof req.query.profile === "string" && req.query.profile ? req.query.profile : null;
+    const target = only === null ? (profiles.find((p) => p.root) ?? profiles[0]) : profiles.find((p) => p.id === only);
+    if (!target) throw new HttpError(404, "no such profile");
+    try {
+      res.json({ name: setReaderName(target.ctx.db, req.body) });
+    } catch (err) {
+      if (err instanceof ReaderNameError) throw new HttpError(400, err.message);
+      throw err;
+    }
+  });
+
   // Fetch the Sport page now (docs/sports-page.md section 3), for testing or after a failure.
   app.post("/admin/sports", async (req, res) => {
     requireAdmin(req, settings);
@@ -448,6 +472,8 @@ export function issuePayload(ctx: Context, date: string, now: Date = new Date())
     version,
     fallback: Boolean(issue.fallback),
     title: ctx.config.title,
+    // The child's first name for the masthead's line, or null (CONTRACT.md "Reader name").
+    reader_name: readerName(ctx.db),
     stories,
     hidden,
     number,

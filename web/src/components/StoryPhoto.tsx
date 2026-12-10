@@ -27,7 +27,7 @@ export function StoryPhoto({ id, alt }: { id: number; alt: string | null }) {
         <img src={src} alt={alt ?? ''} loading="lazy" onError={() => setFailed(true)} className="block h-auto max-h-[150px] w-auto max-w-full" />
       </a>
       <figcaption className="min-w-0 text-xs leading-relaxed text-muted">
-        The photo with this story. The iPad shows it in colour; the Kindle shows a grey copy under the headline.
+        The photo with this story. A tablet shows it in colour; the Kindle shows a grey copy under the headline.
       </figcaption>
     </figure>
   )

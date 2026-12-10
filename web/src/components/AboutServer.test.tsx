@@ -71,6 +71,7 @@ describe('About this server', () => {
     expect(runsOn(about())).toBe('Docker, arm64')
     expect(runsOn(about({ container: 'kubernetes', arch: 'x64' }))).toBe('Kubernetes, x64')
     expect(runsOn(about({ container: null, platform: 'darwin' }))).toBe('macOS, arm64')
+    expect(runsOn(about({ container: 'desktop', platform: 'win32', arch: 'x64' }))).toBe('Desktop app on Windows, x64')
     expect(runsOn(about({ container: null, platform: 'freebsd', arch: 'x64' }))).toBe('freebsd, x64')
   })
 

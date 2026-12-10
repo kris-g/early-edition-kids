@@ -8,7 +8,7 @@ web
 
 ## Users
 
-- **The child reader.** A UK child reading a short daily news paper made for them, on a Kindle (KOReader) or, from this work on, an iPad opened from a home-screen icon. Readers span several ages, so each child has a profile with its own age, story length, topics and sources, and the reader's sizes follow that profile. They read alone, mostly in the morning before school, for a few minutes.
+- **The child reader.** A UK child reading a short daily news paper made for them, on a Kindle (KOReader) or a tablet (an iPad, or an Android tablet in Chrome) opened from a home-screen icon. Readers span several ages, so each child has a profile with its own age, story length, topics and sources, and the reader's sizes follow that profile. They read alone, mostly in the morning before school, for a few minutes.
 - **The parent.** Sets the paper up, checks what was read, and hides or adds stories from a dashboard, mostly on a phone.
 
 ## Product Purpose
@@ -25,20 +25,20 @@ A newspaper of the child's own: real news from real sources, rewritten and check
 - Each story ends with a Word to know, a Think about it question and the source's name.
 - Finishing a story marks it read. The child sees counts and a streak, never a score or a telling-off for a missed day.
 - Back issues (the last seven papers) and My week are the only other places to go.
-- The iPad is a shared family device, held either way up. The reader is a home-screen web app with no browser chrome and no links out.
+- The tablet is a shared family device, held either way up, from a 7-inch Android tablet to a large iPad. The reader is a home-screen web app with no links out; on an iPad it has no browser chrome, and on Android over plain HTTP, Chrome's address bar shows.
 
 ## Capabilities and Constraints
 
 - The child's reader and the parent dashboard are on different addresses; the reader must offer no route to the dashboard.
-- Stories can carry the source article's main image: in colour on the iPad, in grey on the Kindle's story pages. Not every story will have one, so every layout must hold without it.
+- Stories can carry the source article's main image: in colour on a tablet, in grey on the Kindle's story pages. Not every story will have one, so every layout must hold without it.
 - The Kindle has no colour and shows photos only on story pages; the two readers show the same paper.
 - Stories are short rewrites for one household, with the source named. Nothing is redistributed.
 - Europe/London dates, British English.
 
 ## Brand Commitments
 
-- The child sees the title "Early Edition" (configurable per profile), with the sunrise mark, the dated masthead with an issue number, the line "The news, written for you", the topic icons, and the round Read stamp.
-- The Kindle paper is the reference: the iPad paper is the same paper, with colour and more photos.
+- The child sees the title "Early Edition" (configurable per profile), with the sunrise mark, the dated masthead with an issue number, the line "The news, written for you" (or "written for Sam" when the parent gives a first name), the topic icons, and the round Read stamp.
+- The Kindle paper is the reference: the tablet paper is the same paper, with colour and more photos.
 - Tone: curious and upbeat, never babyish, never frightening.
 
 ## Evidence on Hand

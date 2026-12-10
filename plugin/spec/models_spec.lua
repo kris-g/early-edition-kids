@@ -96,6 +96,16 @@ describe("updated time", function()
 end)
 
 describe("front page model", function()
+    it("finishes the masthead's line with the child's name when there is one", function()
+        eq(Models.tagline("Sam"), "The news, written for Sam")
+        eq(Models.tagline(nil), "The news, written for you")
+        eq(Models.tagline(""), "The news, written for you")
+        eq(Models.tagline({}), "The news, written for you", "a JSON null")
+        eq(Models.frontPage{ today = "2026-11-13", idx = { reader_name = "Sam", stories = {} }, stories = {} }.tagline,
+           "The news, written for Sam")
+        eq(Models.frontPage{ today = "2026-11-13" }.tagline, "The news, written for you")
+    end)
+
     it("counts, topics, first up, word, sources", function()
         local s = stories(6)
         s[1].topic = "Football"

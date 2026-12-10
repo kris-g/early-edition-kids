@@ -55,6 +55,8 @@ export const api = {
   calendar: (month: string, signal?: AbortSignal) =>
     get<CalendarView>(`/calendar?month=${enc(month)}`, signal),
   share: (signal?: AbortSignal) => get<ShareView>('/share', signal),
+  readerName: (signal?: AbortSignal) => get<{ name: string | null }>('/reader-name', signal),
+  putReaderName: (name: string) => request<{ name: string | null }>('PUT', '/reader-name', { body: { name } }),
   ai: (signal?: AbortSignal) => get<AiPage>('/ai', signal),
   putAi: (patch: AiSettingsPatch) => request<AiPage>('PUT', '/ai', { body: patch }),
 

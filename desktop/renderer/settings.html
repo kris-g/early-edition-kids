@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Welcome to Early Edition Kids</title>
+<link rel="stylesheet" href="settings.css">
+</head>
+<body class="loading">
+<div class="splash" id="splash" hidden>
+  <div class="splash-art">
+    <div class="glow"></div>
+    <svg class="mark" viewBox="0 0 48 48" aria-hidden="true">
+      <defs><clipPath id="aboveHorizon"><rect x="0" y="0" width="48" height="36"/></clipPath></defs>
+      <g clip-path="url(#aboveHorizon)"><path class="sun" d="M13 36a11 11 0 0 1 22 0z"/></g>
+      <path class="horizon" d="M6 36h36" pathLength="1"/>
+      <path class="ray ray1" d="M10.5 18.5l4 4" pathLength="1"/>
+      <path class="ray ray2" d="M24 12v6" pathLength="1"/>
+      <path class="ray ray3" d="M37.5 18.5l-4 4" pathLength="1"/>
+    </svg>
+  </div>
+  <h1 class="greeting" id="greeting" aria-label="Good morning">Good morning</h1>
+  <p class="tagline">Welcome to Early Edition Kids</p>
+  <button type="button" id="getStarted">Get started</button>
+</div>
+
+<main id="welcome">
+  <header>
+    <p class="eyebrow" id="stepOne" hidden>Step 1 of 3</p>
+    <h1 id="heading">Welcome to Early Edition Kids</h1>
+    <p class="lede" id="lede">A daily paper for your child's Kindle, made on this computer every morning. First the AI and the time, then a little about your child, then their Kindle or tablet.</p>
+  </header>
+
+  <form id="form" novalidate>
+    <section>
+      <h2>The AI that writes the paper</h2>
+      <fieldset class="choice">
+        <legend>Pick one. You only need a key from the one you pick.</legend>
+        <div class="options">
+          <label><input type="radio" name="provider" value="anthropic"><span>Anthropic<small>Claude, which the paper is tuned for</small></span></label>
+          <label><input type="radio" name="provider" value="openrouter"><span>OpenRouter<small>Many models, Claude too</small></span></label>
+        </div>
+      </fieldset>
+
+      <div id="anthropicPanel">
+        <label for="anthropicKey">Anthropic API key</label>
+        <div class="key">
+          <input id="anthropicKey" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-…">
+          <button type="button" class="link" id="clearAnthropic" hidden>Remove</button>
+          <a class="getkey" href="https://platform.claude.com/settings/keys" target="_blank">Get a key</a>
+        </div>
+        <p class="help">Get a key opens the Claude Console. Sign in or make an account, make a new key, then copy it and paste it here. The key needs credit: add some under <a href="https://platform.claude.com/settings/billing" target="_blank">Billing</a>. Some Claude plans, such as Max and Team, include monthly API credit you can claim in claude.ai's billing settings. With Claude Opus writing and checking, a paper costs about $0.35, and you can choose cheaper models on the dashboard.</p>
+      </div>
+
+      <div id="openrouterPanel" hidden>
+        <label for="openrouterKey">OpenRouter API key</label>
+        <div class="key">
+          <input id="openrouterKey" type="password" autocomplete="off" spellcheck="false" placeholder="sk-or-…">
+          <button type="button" class="link" id="clearOpenrouter" hidden>Remove</button>
+          <a class="getkey" href="https://openrouter.ai/settings/keys" target="_blank">Get a key</a>
+        </div>
+        <p class="help">Get a key opens OpenRouter. Sign in, make a new key, then copy it and paste it here. Add credit under <a href="https://openrouter.ai/settings/credits" target="_blank">Credits</a>. You choose the models, such as Claude, Kimi or DeepSeek, on the dashboard.</p>
+      </div>
+
+      <p class="help also" id="alsoSaved" hidden><span id="alsoText"></span> <button type="button" class="link" id="alsoRemove">Remove it</button></p>
+
+      <p class="note" id="practiceNote"><strong>No key yet?</strong> Leave it empty to try it out. The stories are then practice text under the real headlines.</p>
+    </section>
+
+    <section>
+      <h2>Every morning</h2>
+      <label for="generateAt">Make the paper at</label>
+      <input id="generateAt" type="time" required>
+      <p class="help">London time. This computer has to be on, and awake, for the paper to be made and for the Kindle to fetch it. If it was asleep, the paper is made when it wakes.</p>
+    </section>
+
+    <section>
+      <h2>The parent dashboard</h2>
+      <label class="check"><input id="phoneAccess" type="checkbox"> Also open it from my phone on the home Wi-Fi</label>
+      <p class="help">Off: the dashboard opens only on this computer. On: it also opens on your phone, and asks for a password you choose here.</p>
+      <div id="passwordRow" hidden>
+        <label for="dashboardPassword">Dashboard password</label>
+        <input id="dashboardPassword" type="password" autocomplete="new-password" minlength="8">
+        <p class="help" id="passwordHelp">At least 8 characters.</p>
+      </div>
+    </section>
+
+    <section id="loginRow" hidden>
+      <label class="check"><input id="openAtLogin" type="checkbox"> Start Early Edition Kids when I log in</label>
+      <p class="help">So the paper is made even after a restart.</p>
+    </section>
+
+    <details>
+      <summary>More settings</summary>
+      <div class="ports">
+        <div>
+          <label for="kindlePort">Kindle port</label>
+          <input id="kindlePort" type="number" min="1024" max="65535" required>
+        </div>
+        <div>
+          <label for="dashboardPort">Dashboard port</label>
+          <input id="dashboardPort" type="number" min="1024" max="65535" required>
+        </div>
+      </div>
+      <p class="help">Change these only if another program already uses 8080 or 8081. The Kindle's server address changes with the Kindle port.</p>
+      <p><button type="button" class="secondary" id="editConfig">Edit the paper's settings file…</button></p>
+      <p class="help">Your child's age, topics, favourite team and players, and the news feeds, in <code id="configFile">config.yaml</code>. Saving the file restarts the paper's server.</p>
+    </details>
+
+    <div class="actions">
+      <div class="errors" id="errors" role="alert" hidden></div>
+      <button type="submit" id="save">Next</button>
+    </div>
+  </form>
+</main>
+
+<main id="childStep" hidden>
+  <header>
+    <p class="eyebrow">Step 2 of 3</p>
+    <h1>About your child</h1>
+    <p class="lede">So the paper is written at the right level, about things they like. You can change all of this later.</p>
+  </header>
+
+  <form id="childForm" novalidate>
+    <section>
+      <div class="pair">
+        <div>
+          <label for="childName">Their first name <span class="optional">(optional)</span></label>
+          <input id="childName" type="text" maxlength="20" autocomplete="off" spellcheck="false">
+        </div>
+        <div>
+          <label for="childAge">Their age</label>
+          <select id="childAge"></select>
+        </div>
+      </div>
+      <div class="masthead" aria-hidden="true"><span class="mast-title" id="mastTitle">Early Edition</span><span class="mast-tag" id="mastTag">The news, written for you</span></div>
+      <p class="help">Their name finishes the line under the masthead on the Kindle and tablet, and starts on the share cards you can send to family. It stays on this computer and is never sent to the AI. The AI writes for their reading age, and checks every story suits it.</p>
+      <label for="paperTitle">The paper's name</label>
+      <input id="paperTitle" type="text" maxlength="40" placeholder="Early Edition" spellcheck="false">
+      <p class="help">On the tablet's masthead and in the Kindle's "is here!" message. The Kindle's masthead always says Early Edition.</p>
+    </section>
+
+    <section>
+      <h2>What they like</h2>
+      <fieldset class="likes">
+        <legend>Tick everything they'd enjoy reading about. Everyday news from BBC Newsround comes as well.</legend>
+        <div class="chips" id="likes"></div>
+      </fieldset>
+    </section>
+
+    <section id="footballPanel">
+      <h2>Football</h2>
+      <div class="pair">
+        <div>
+          <label for="team">Their team</label>
+          <select id="team"><option value="">No particular team</option></select>
+        </div>
+        <div>
+          <label for="nation">Their country</label>
+          <select id="nation"><option value="">None</option></select>
+        </div>
+      </div>
+      <p class="help">The paper aims for a story about their team most days, and its news comes from BBC Sport.</p>
+      <label class="check"><input id="sportPage" type="checkbox" checked> The Sport page: the league table, results and next fixtures, which opens once they've read half the paper</label>
+      <label class="check"><input id="mensOnly" type="checkbox"> Only men's football</label>
+    </section>
+
+    <div class="actions">
+      <div class="errors" id="childErrors" role="alert" hidden></div>
+      <div class="buttons">
+        <button type="button" class="secondary" id="childBack">Back</button>
+        <button type="submit" id="start">Start Early Edition Kids</button>
+      </div>
+    </div>
+  </form>
+</main>
+
+<main id="readerStep" hidden>
+  <header>
+    <p class="eyebrow">Step 3 of 3</p>
+    <h1>Set up a Kindle or tablet</h1>
+    <p class="lede">Today's paper is ready. Put it on your child's reader now, or skip this and do it later from the dashboard's Devices page.</p>
+  </header>
+
+  <section>
+    <fieldset class="choice">
+      <legend>Which will your child read on?</legend>
+      <div class="options">
+        <label><input type="radio" name="reader" value="kindle" checked><span>Kindle<small>With KOReader installed</small></span></label>
+        <label><input type="radio" name="reader" value="ipad"><span>Tablet<small>iPad or Android, with photos and colour</small></span></label>
+      </div>
+    </fieldset>
+
+    <div id="kindlePanel">
+      <ol class="steps">
+        <li>The Kindle needs <a href="https://koreader.rocks/" target="_blank">KOReader</a>, which means a jailbroken Kindle. Download the plugin, <code>earlyeditionkids.koplugin-….zip</code>, from the <a href="https://github.com/kris-g/early-edition-kids/releases/latest" target="_blank">latest release</a> and unzip it.</li>
+        <li>Connect the Kindle by USB, copy the <code>earlyeditionkids.koplugin</code> folder into <code>koreader/plugins/</code>, and restart KOReader.</li>
+        <li>In KOReader, open <strong>Tools → Early Edition settings → Server address</strong>, type this address, then tap <strong>Save and check</strong>.
+          <div class="address"><code id="kindleAddress">…</code><button type="button" class="secondary" data-copy="kindleAddress">Copy</button></div>
+        </li>
+      </ol>
+    </div>
+
+    <div id="ipadPanel" hidden>
+      <div class="ipad">
+        <div class="qr" id="qr" role="img" aria-label="QR code for the tablet reader's address"></div>
+        <ol class="steps">
+          <li>Point the tablet's camera at the code and tap the link, or type the address below into the browser.</li>
+          <li>So it opens like an app, add it to the home screen. On an iPad, in Safari: tap Share, then <strong>Add to Home Screen</strong>. On Android, in Chrome: tap the three-dot menu, then <strong>Add to home screen</strong>.</li>
+        </ol>
+      </div>
+      <div class="address"><code id="readerAddress">…</code><button type="button" class="secondary" data-copy="readerAddress">Copy</button></div>
+    </div>
+
+    <p class="help">The Kindle or tablet has to be on the same Wi-Fi as this computer. If your computer asks whether Early Edition Kids may accept incoming network connections, choose Allow: that is how the reader reaches it.</p>
+  </section>
+
+  <div class="actions">
+    <p class="status" id="readerStatus" role="status"><span class="dot" aria-hidden="true"></span><span id="readerStatusText">Waiting for your Kindle or tablet to fetch today's paper…</span></p>
+    <div class="buttons">
+      <button type="button" class="secondary" id="skipReader">Skip for now</button>
+      <button type="button" id="finishReader" hidden>Open the dashboard</button>
+    </div>
+  </div>
+</main>
+<script src="../build/settings.js"></script>
+</body>
+</html>

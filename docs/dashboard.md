@@ -50,7 +50,7 @@ Which model writes and which checks, what each costs, and how the month's spend 
 
 ## Pages without a screenshot here
 
-- **Devices:** the addresses and steps for putting the paper on a Kindle or an iPad.
+- **Devices:** the addresses and steps for putting the paper on a Kindle or a tablet (an iPad or an Android tablet), and the child's first name: it finishes the line under the masthead, "The news, written for Sam", and is the share cards' starting name. It is never sent to the AI.
 - **Server:** the server's version, what it runs on, how long it has been running and, when a child has the Sport page, its last fetch from the football feeds; then the daily runs that made the recent papers.
 - **Sport:** whether this child has the Sport page, how much of today's paper to read before it opens, today's progress, and the last 7 days' time on Sport. [sports-page.md](sports-page.md) has the rules.
 - **Share:** six picture cards (streak, today, the week, milestone, words learned, ask me about) to send to family. They count only stories read properly: one read too fast is left out, without saying so. They are drawn in the browser; [CONTRACT.md](CONTRACT.md#share-cards-added-14-november-2026) has the rules.

@@ -24,6 +24,24 @@ export function readText(key: string): string {
   }
 }
 
+/** A text the user chose, kept even when empty; null when they never chose one. */
+export function readChoice(key: string): string | null {
+  try {
+    return localStorage.getItem(key)
+  } catch {
+    return null
+  }
+}
+
+export function writeChoice(key: string, value: string | null): void {
+  try {
+    if (value === null) localStorage.removeItem(key)
+    else localStorage.setItem(key, value)
+  } catch {
+    // private mode or blocked storage
+  }
+}
+
 export function writeText(key: string, value: string): void {
   try {
     if (value) localStorage.setItem(key, value)

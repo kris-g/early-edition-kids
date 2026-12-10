@@ -144,7 +144,9 @@ img { display: block; -webkit-user-drag: none; }
 .pips i.now { background: var(--sun); }
 
 /* ---------- front page ---------- */
-.front { height: 100%; display: flex; flex-direction: column; padding: calc(22px + var(--safe-t)) 40px 0; }
+/* reader: on a screen too small for the whole front page (a 7-inch tablet, or Chrome's address bar
+   taking height on Android), it scrolls rather than squeezing the lead story under the list. */
+.front { height: 100%; display: flex; flex-direction: column; padding: calc(22px + var(--safe-t)) 40px 0; overflow-y: auto; overscroll-behavior: contain; }
 .dateline {
   display: grid;
   grid-template-columns: 1fr auto 1fr;
@@ -175,7 +177,7 @@ img { display: block; -webkit-user-drag: none; }
 .mast h1 { font: 900 clamp(64px, 11.6vw, 96px) / 1 var(--display); letter-spacing: -0.01em; white-space: nowrap; }
 .mast .tag { font: 700 14px/1 var(--sans); letter-spacing: 0.16em; text-transform: uppercase; margin-top: 10px; }
 
-.front-main { flex: 1; min-height: 0; display: flex; flex-direction: column; padding-top: 22px; padding-bottom: var(--safe-b); }
+.front-main { flex: 1 0 auto; display: flex; flex-direction: column; padding-top: 22px; padding-bottom: var(--safe-b); }
 .lead { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .lead-photo, .lead h2 { cursor: pointer; }
 .lead-photo { flex: 1; min-height: 170px; position: relative; background: var(--sec); overflow: hidden; display: grid; place-items: center; }
@@ -359,6 +361,13 @@ img { display: block; -webkit-user-drag: none; }
   .thumb { width: 88px; height: 64px; }
   .row strong { font-size: 18px; }
   .furniture { min-height: 84px; }
+}
+
+/* reader: small tablets held upright (7-inch Android, 600 px or so): one column of stories. */
+@media (orientation: portrait) and (max-width: 700px) {
+  .front { padding-inline: 24px; }
+  .inside { grid-template-columns: 1fr; }
+  .lead-photo { min-height: 220px; }
 }
 
 /* ---------- landscape: pages become spreads ---------- */

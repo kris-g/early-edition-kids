@@ -1,0 +1,277 @@
+/* The dashboard's own tokens (web/src/index.css), so this window looks like the rest of the app. */
+:root {
+  --paper: #f4f2ec;
+  --field: #ffffff;
+  --ink: #171717;
+  --muted: #5f5e5a;
+  --rule: #e2dfd6;
+  --accent: #0b6b53;
+  --accent-soft: #dcefe8;
+  --accent-ink: #ffffff;
+  --error: #b42318;
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #111312;
+    --field: #1b1e1c;
+    --ink: #f2f0ea;
+    --muted: #a9a8a2;
+    --rule: #2f3330;
+    --accent: #4ade9f;
+    --accent-soft: #173528;
+    --accent-ink: #0b1f17;
+    --error: #ff8a80;
+  }
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+}
+
+main { max-width: 560px; margin: 0 auto; padding: 32px 28px 40px; }
+
+header { border-bottom: 3px double var(--rule); padding-bottom: 16px; margin-bottom: 8px; }
+h1 { font-family: Georgia, "Times New Roman", serif; font-size: 34px; line-height: 1.1; margin: 4px 0 10px; }
+.lede { margin: 0; color: var(--muted); }
+
+section { padding: 18px 0 6px; border-bottom: 1px solid var(--rule); }
+h2 { font-family: Georgia, "Times New Roman", serif; font-size: 19px; margin: 0 0 10px; }
+
+label { display: block; font-weight: 600; margin: 12px 0 4px; }
+label.check { display: flex; gap: 10px; align-items: center; font-weight: 500; }
+.optional { font-weight: 400; color: var(--muted); }
+
+input[type="password"], input[type="text"], input[type="time"], input[type="number"], select {
+  width: 100%;
+  font: inherit;
+  padding: 8px 10px;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  background: var(--field);
+  color: var(--ink);
+}
+input[type="time"] { width: 140px; }
+input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent); }
+input:focus-visible, select:focus-visible, button:focus-visible, summary:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.choice { border: 0; padding: 0; margin: 0 0 4px; min-width: 0; }
+.choice legend { padding: 0; margin-bottom: 8px; color: var(--muted); font-size: 14px; }
+.options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.choice label {
+  margin: 0;
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 10px 12px;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  background: var(--field);
+  cursor: pointer;
+}
+.choice label:has(input:checked) { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.choice label:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.choice input { margin: 4px 0 0; accent-color: var(--accent); }
+.choice small { display: block; font-weight: 400; font-size: 13px; color: var(--muted); }
+.also button.link { padding: 0 2px; font-size: inherit; }
+
+.key { display: flex; gap: 8px; align-items: center; }
+.key input { flex: 1; min-width: 0; }
+.getkey {
+  flex: none;
+  padding: 7px 14px;
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.getkey:hover { background: var(--accent-soft); }
+
+.help { margin: 6px 0 4px; font-size: 13px; color: var(--muted); }
+.note { margin: 14px 0 8px; padding: 10px 12px; border-left: 3px solid var(--accent); background: var(--accent-soft); font-size: 14px; }
+a { color: var(--accent); }
+code { font-size: 12px; word-break: break-all; }
+
+details { padding: 16px 0 4px; }
+summary { cursor: pointer; font-weight: 600; }
+.ports { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+button {
+  font: inherit;
+  font-weight: 600;
+  border-radius: 6px;
+  padding: 10px 18px;
+  cursor: pointer;
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+button.secondary { background: transparent; color: var(--accent); padding: 7px 14px; }
+button.link { background: none; border: none; color: var(--accent); padding: 4px 6px; font-weight: 500; text-decoration: underline; }
+button:disabled { opacity: 0.6; cursor: default; }
+
+.errors { margin: 0 0 12px; padding: 10px 12px; border: 1px solid var(--error); border-radius: 6px; color: var(--error); }
+.errors { align-self: stretch; }
+.errors p { margin: 2px 0; }
+.actions {
+  position: sticky;
+  bottom: 0;
+  margin-top: 22px;
+  padding: 14px 0 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  background: var(--paper);
+  border-top: 1px solid var(--rule);
+}
+main { padding-bottom: 0; }
+
+/* Nothing shows until the window knows whether this is the first run (the splash) or not. */
+body.loading main, body.loading .splash { visibility: hidden; }
+
+/* ---- first run: step labels ---- */
+.eyebrow { margin: 0 0 6px; font-size: 12px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); }
+
+/* ---- first run: the splash (the sunrise mark draws itself, then "Good morning") ---- */
+:root { --sun-glow: rgba(242, 178, 74, 0.32); }
+@media (prefers-color-scheme: dark) { :root { --sun-glow: rgba(242, 178, 74, 0.18); } }
+
+.splash {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 24px;
+  background: var(--paper);
+  text-align: center;
+  cursor: default;
+}
+.splash[hidden] { display: none; }
+.splash-art { position: relative; width: 196px; height: 196px; margin-bottom: 14px; }
+.glow {
+  position: absolute;
+  inset: -40px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 64%, var(--sun-glow), transparent 62%);
+  opacity: 0;
+  transform: scale(0.6);
+  animation: glow 1.6s 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) forwards, breathe 5s 2.6s ease-in-out infinite;
+}
+.mark { position: relative; width: 100%; height: 100%; overflow: visible; }
+.mark .horizon, .mark .ray { fill: none; stroke: var(--accent); stroke-width: 3.5; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
+.mark .horizon { animation: draw 0.7s 0.25s cubic-bezier(0.65, 0, 0.35, 1) forwards; }
+.mark .sun { fill: var(--accent); transform: translateY(12px); animation: rise 1.1s 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+.mark .ray { animation: draw 0.42s cubic-bezier(0.33, 1, 0.68, 1) forwards; }
+.mark .ray1 { animation-delay: 1.35s; }
+.mark .ray2 { animation-delay: 1.5s; }
+.mark .ray3 { animation-delay: 1.65s; }
+
+.greeting {
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(40px, 9vw, 60px);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.1;
+}
+.greeting .letter { display: inline-block; white-space: pre; opacity: 0; filter: blur(8px); transform: translateY(10px); animation: letter 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) forwards; }
+.tagline { margin: 4px 0 26px; color: var(--muted); font-size: 17px; opacity: 0; animation: fade-up 0.7s 2.9s ease-out forwards; }
+#getStarted { min-width: 168px; opacity: 0; animation: fade-up 0.6s 3.3s ease-out forwards; }
+
+@keyframes draw { to { stroke-dashoffset: 0; } }
+@keyframes rise { to { transform: translateY(0); } }
+@keyframes glow { to { opacity: 1; transform: scale(1); } }
+@keyframes breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+@keyframes letter { to { opacity: 1; filter: blur(0); transform: none; } }
+@keyframes fade-up { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+/* A click or a key skips to the end; Get started lifts the splash away. */
+.splash.done *, .splash.done .letter { animation-delay: 0s !important; animation-duration: 0.01s !important; }
+.splash.done .glow { animation: glow 0.01s forwards; }
+.splash.leaving { animation: lift 0.5s cubic-bezier(0.4, 0, 0.2, 1) forwards; pointer-events: none; }
+@keyframes lift { to { opacity: 0; transform: translateY(-24px) scale(1.02); } }
+main.arriving { animation: arrive 0.6s 0.1s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+@keyframes arrive { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .splash *, .splash .letter, .splash.leaving, main.arriving { animation-duration: 0.01s !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; }
+}
+
+/* ---- first run: step 2, a Kindle or iPad ---- */
+.steps { margin: 14px 0 6px; padding-left: 22px; }
+.steps li { margin: 0 0 10px; padding-left: 4px; }
+.steps li::marker { font-weight: 700; color: var(--accent); }
+.address { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
+.address code {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  background: var(--field);
+  font-size: 14px;
+  word-break: break-all;
+}
+.ipad { display: flex; gap: 18px; align-items: flex-start; margin-top: 14px; }
+.ipad .steps { margin-top: 4px; }
+.qr { flex: none; width: 148px; height: 148px; padding: 6px; border-radius: 8px; background: #fff; border: 1px solid var(--rule); }
+.qr svg { display: block; width: 100%; height: 100%; }
+
+#readerStep .actions { flex-direction: row; align-items: center; justify-content: space-between; gap: 14px; }
+.buttons { display: flex; gap: 10px; flex: none; }
+.status { margin: 0; display: flex; gap: 10px; align-items: center; font-size: 14px; color: var(--muted); }
+.status .dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); opacity: 0.5; animation: waiting 1.4s ease-in-out infinite; }
+.status.connected { color: var(--ink); font-weight: 600; }
+.status.connected .dot { opacity: 1; animation: none; box-shadow: 0 0 0 4px var(--accent-soft); }
+@keyframes waiting { 0%, 100% { opacity: 0.25; transform: scale(0.8); } 50% { opacity: 1; transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .status .dot { animation: none; } }
+
+/* ---- first run: step 2, about the child ---- */
+.masthead {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  margin: 16px 0 6px;
+  padding: 14px 12px 12px;
+  border-top: 2px solid var(--ink);
+  border-bottom: 1px solid var(--rule);
+}
+.mast-title { font-family: Georgia, "Times New Roman", serif; font-size: 26px; font-weight: 700; line-height: 1.1; }
+.mast-tag { color: var(--muted); font-size: 13px; }
+.pair { display: grid; grid-template-columns: 1.6fr 1fr; gap: 14px; }
+.pair label { margin-top: 0; }
+#footballPanel .pair { grid-template-columns: 1.4fr 1fr; }
+#footballPanel label.check { margin: 10px 0 0; align-items: flex-start; }
+#footballPanel label.check input { margin-top: 2px; flex: none; }
+.likes { border: 0; padding: 0; margin: 0; min-width: 0; }
+.likes legend { padding: 0; margin-bottom: 10px; color: var(--muted); font-size: 14px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chips label {
+  margin: 0;
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  padding: 7px 14px 7px 10px;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  background: var(--field);
+  font-weight: 500;
+  cursor: pointer;
+  user-select: none;
+}
+.chips label:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); color: var(--ink); }
+.chips label:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.chips input { width: 16px; height: 16px; margin: 0; }
+#childStep .actions .buttons { align-self: flex-end; }

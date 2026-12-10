@@ -28,7 +28,7 @@ const ACCENT = "#C2410C";
 const shots = [
   {
     in: "card", out: "dashboard-card", crop: [270, 463, 1140, 302], width: 1600,
-    notes: [[301, 538, 184, 184], [507, 556, 874, 48, "right"], [507, 610, 874, 96, "right"]],
+    notes: [[301, 538, 184, 184], [507, 556, 874, 48, "right"], [505, 610, 878, 82, "right"]],
   },
   {
     in: "1-safari", out: "1-open-in-safari", crop: [0, 0, 820, 640], width: 1100,

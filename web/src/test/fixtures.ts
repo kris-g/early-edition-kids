@@ -154,6 +154,7 @@ export function shareView(over: Partial<ShareView> = {}): ShareView {
   const s = (id: number, topic: string, title: string) => ({ id, topic, title, teaser: '' })
   return {
     today,
+    name: null,
     streak: { current: 4, current_since: '2026-11-11', longest: 10, longest_from: '2026-07-24', longest_to: '2026-08-02' },
     fortnight,
     today_read: {

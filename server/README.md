@@ -58,7 +58,7 @@ In the cluster, the CronJob makes this call at 05:30 Europe/London. The pipeline
 
 - `http://localhost:8080/api/issue/today` is the issue index the Kindle reads. Each story's `path` is its HTML page, for example `http://localhost:8080/issues/2026-11-14/v1/1.html`.
 - `http://localhost:8081/dashboard/` is the parent dashboard (`http://localhost:8081/` redirects there). Build it first (`cd ../web && npm ci && npm run build`); the server serves `../web/dist` (or `EARLY_EDITION_KIDS_WEB_DIR`). Without a build, `/dashboard/` says "web app not built". There is no login locally unless `DASHBOARD_PASSWORD` is set.
-- `http://localhost:8080/read/` is the child's iPad reader (`/p/<id>/read/` for each profile). Build it first (`cd ../reader && npm ci && npm run build`); the server serves `../reader/dist` (or `EARLY_EDITION_KIDS_READER_DIR`).
+- `http://localhost:8080/read/` is the child's tablet reader (`/p/<id>/read/` for each profile). Build it first (`cd ../reader && npm ci && npm run build`); the server serves `../reader/dist` (or `EARLY_EDITION_KIDS_READER_DIR`).
 - The files are also on disk under `$EARLY_EDITION_KIDS_DATA_DIR/issues/<date>/v<version>/`, with an `index.json` per version, and each story's photo beside its page as `<position>.jpg`, `.png` or `.webp` when it has one.
 
 To see a story as the Kindle will, open its HTML file in the KOReader desktop emulator.
@@ -103,8 +103,8 @@ Environment variables (secrets never go in the YAML file):
 | `EARLY_EDITION_KIDS_DATA_DIR` | `./data` (`/data` in the image) | SQLite database `early-edition-kids.db` and the `issues/` story files |
 | `EARLY_EDITION_KIDS_CONFIG` | `./config.yaml` (`/config/config.yaml` in the image) | The YAML config below |
 | `EARLY_EDITION_KIDS_WEB_DIR` | `../web/dist` (`/app/web` in the image) | Built dashboard files served at `/dashboard/` |
-| `EARLY_EDITION_KIDS_READER_DIR` | `../reader/dist` (`/app/reader` in the image) | Built iPad reader files, served on the Kindle port at `/read/` and `/p/<id>/read/` |
-| `KINDLE_BASE_URL` | worked out from the dashboard's address | The Kindle port as the family's devices reach it, such as `http://192.168.1.50:8080`. Only for the dashboard's "Read on an iPad" card (the addresses and QR code). Set it when the dashboard is behind a proxy on another host name. |
+| `EARLY_EDITION_KIDS_READER_DIR` | `../reader/dist` (`/app/reader` in the image) | Built tablet reader files, served on the Kindle port at `/read/` and `/p/<id>/read/` |
+| `KINDLE_BASE_URL` | worked out from the dashboard's address | The Kindle port as the family's devices reach it, such as `http://192.168.1.50:8080`. Only for the dashboard's "Read on a tablet" card (the addresses and QR code). Set it when the dashboard is behind a proxy on another host name. |
 | `LLM_PROVIDER` | `openai` if `LLM_BASE_URL` alone is set | `anthropic` (the provider registry) or `openai` (one generic endpoint) |
 | `LLM_BASE_URL` | none | OpenAI-compatible base URL, or `stub` (any provider). Not used for Anthropic. |
 | `LLM_API_KEY` | none | Anthropic API key, or the generic endpoint's key |
@@ -121,6 +121,8 @@ Environment variables (secrets never go in the YAML file):
 | `DASHBOARD_USER` | none | With `DASHBOARD_PASSWORD`: also ask for this user name. |
 | `SESSION_SECRET` | none | With `DASHBOARD_PASSWORD`: mixed into the sign-in cookie's key. Change it to sign every device out without changing the password. |
 | `HOST` | `127.0.0.1` (`0.0.0.0` in the image) | Address both ports bind to |
+| `DASHBOARD_HOST` | `HOST` | Address the dashboard port binds to, when it should differ from the Kindle port's. The desktop app uses `127.0.0.1` here with `HOST=0.0.0.0`. |
+| `EARLY_EDITION_KIDS_SERVER_DIR` | `server/` (the folder above `src/`) | Where `prompts/`, `templates/` and `package.json` are. Only needed for the bundle (below). |
 
 `config.example.yaml` is the starting config: title, child's age, story count, reading speed, topics with base weights, the four feeds with their exclude patterns (regular expressions, case-insensitive), the blocklist and favourite players. A feed URL may be `file:///path/feed.xml` for offline testing. [docs/settings.md](../docs/settings.md) describes every key for people setting it up.
 
@@ -170,9 +172,13 @@ docker build -f server/Dockerfile -t early-edition-kids .
 docker run --rm -p 8080:8080 -p 127.0.0.1:8081:8081 -e LLM_BASE_URL=stub -e GENERATE_AT=05:30 early-edition-kids
 ```
 
-CI publishes the same image as `ghcr.io/kris-g/early-edition-kids` (see the README's getting started).
+CI publishes the same image as `ghcr.io/kris-g/early-edition-kids` (see [docs/docker.md](../docs/docker.md)).
 
 It runs `node --import tsx src/server.ts` as UID/GID 10001, listens on 8080 (Kindle) and 8081 (dashboard) on `0.0.0.0`, and keeps its data in the `/data` volume. A copy of `config.example.yaml` sits at `/config/config.yaml`; mount your own file (or, on Kubernetes, the ConfigMap) over it. There are no native modules (SQLite is `node:sqlite`), so `docker buildx build --platform linux/amd64,linux/arm64 -f server/Dockerfile .` builds both arches; the web stage runs once on the build machine's arch.
+
+## Bundle (for the desktop app)
+
+`npm run bundle` writes `dist/server.mjs`: the whole server in one file, so the [desktop app](../desktop/README.md) needs no tsx or `node_modules` except `sharp`, which it ships beside it. Run it with `EARLY_EDITION_KIDS_SERVER_DIR` pointing at a folder that holds `prompts/`, `templates/` and `package.json`. The repo and the container still run `src/` with tsx.
 
 ## Backups
 

@@ -298,7 +298,7 @@ Not in v1, but the owner expects to want it, so v1 must not make it hard.
 
 ## 6. Privacy
 
-All reading data stays on the home server. Nothing about the child is sent to the LLM: the prompts contain age, topic names, weights and favourite players only. The device identifies itself with a random `device_id`.
+All reading data stays on the home server. Nothing about the child is sent to the LLM: the prompts contain age, topic names, weights and favourite players only. The device identifies itself with a random `device_id`. The parent may give the child's first name for the masthead's line and the share cards (CONTRACT.md "Reader name"); it is kept in the child's database, not in `config.yaml`, and never goes into a prompt.
 
 ## 7. Testing
 

@@ -8,7 +8,7 @@ import { cx } from '../lib/cx'
 import { buildCards, CARD_IDS, CARD_INFO, type CardId, type ShareCard } from '../lib/shareCards'
 import { cardPng, THEME_IDS, THEMES, type ThemeId } from '../lib/shareDraw'
 import { profileKey } from '../lib/profile'
-import { readText, writeText } from '../lib/storage'
+import { readChoice, readText, writeChoice, writeText } from '../lib/storage'
 import { useApi } from '../lib/useApi'
 
 const NAME_KEY = 'early-edition.share-name'
@@ -43,9 +43,12 @@ export function Share() {
   const share = useApi('share', (signal) => api.share(signal))
   const [params] = useSearchParams()
   const nameKey = profileKey(NAME_KEY) // one name per child
-  const [name, setName] = useState(() => readText(nameKey))
+  // The name typed here on this device, or null to start from the child's name the server has
+  // (the Devices page sets it), so the cards carry it without being asked.
+  const [typed, setTyped] = useState<string | null>(() => readChoice(nameKey))
+  const name = typed ?? share.data?.name ?? ''
   const [theme, setTheme] = useState<ThemeId>(savedTheme)
-  useEffect(() => writeText(nameKey, name), [nameKey, name])
+  useEffect(() => writeChoice(nameKey, typed), [nameKey, typed])
   useEffect(() => writeText(THEME_KEY, theme), [theme])
 
   const cards = useMemo(() => (share.data ? buildCards(share.data, name) : []), [share.data, name])
@@ -208,12 +211,12 @@ export function Share() {
                 autoComplete="off"
                 maxLength={20}
                 value={name}
-                onChange={(e) => setName(e.target.value)}
+                onChange={(e) => setTyped(e.target.value)}
                 placeholder="First name or initial"
                 className="min-h-11 rounded-xl border border-line bg-bg px-3 text-base text-ink placeholder:text-muted focus:border-accent focus:outline-none"
               />
               <p className="m-0 text-xs leading-[1.45] text-muted">
-                Leave it blank to keep names off the cards. It is kept on this device only and never sent to the server.
+                Leave it blank to keep names off the cards. It starts as your child's name from the Devices page; a change here stays on this device only.
               </p>
             </div>
 

@@ -23,7 +23,7 @@ export function NoDeviceYet({ seenAt }: { seenAt: string | null | undefined }) {
       className="flex min-h-16 items-center gap-3 rounded-2xl border border-accent/30 bg-accent-soft px-[18px] py-3 hover:border-accent/60"
     >
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className="text-[15px] font-semibold text-ink">No Kindle or iPad has picked up a paper yet</span>
+        <span className="text-[15px] font-semibold text-ink">No Kindle or tablet has picked up a paper yet</span>
         <span className="text-[13px] text-muted">Set one up: the steps and the address are on the Devices page.</span>
       </span>
       <ChevronRight className="size-[18px] shrink-0 text-accent" />
